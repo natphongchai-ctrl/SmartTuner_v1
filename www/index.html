@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart Tuner</title><style>
+:root{--bg:#04070d;--panel:#0a101b;--p:#0f1827;--b:#1e2f4a;--c:#22d3ee;--l:#a3ff12;--g:#ffd60a;--pk:#e255e8;--r:#ff3b30;--t:#f8fafc;--m:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:var(--bg);color:var(--t);font:13px -apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;overflow:hidden}
+.shell{height:100dvh;display:flex;flex-direction:column;padding:6px;gap:6px}
+.top{display:flex;align-items:center;gap:6px;background:#070b14;border:1px solid var(--b);border-radius:6px;padding:5px 8px;overflow-x:auto;flex-shrink:0}
+.brand{font-weight:800;color:var(--c);white-space:nowrap}.badge{font-size:11px;padding:1px 8px;border-radius:99px;background:#a3ff1220;color:var(--l);border:1px solid #a3ff1266;white-space:nowrap}
+.sp{margin-left:auto}button,select,input{background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:5px;padding:5px 9px;font:inherit}
+button{white-space:nowrap;cursor:pointer}button:active{transform:scale(.96)}.l{color:var(--l);border-color:var(--l)}.pk{color:var(--pk);border-color:var(--pk)}.g{color:var(--g);border-color:var(--g)}.rd{color:var(--r);border-color:var(--r)}button:disabled{opacity:.4}
+#q{width:90px}#st{max-width:230px}#amt{width:76px}
+.strip{display:flex;gap:6px;flex-shrink:0;overflow-x:auto}.chip{background:var(--panel);border:1px solid var(--b);border-radius:6px;padding:3px 10px;min-width:84px}.chip small{display:block;color:var(--m);font-size:10px}.chip b{font-size:15px}
+.ws{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr 1.25fr;gap:6px}.ws.sw{grid-template-columns:230px 1.25fr 1fr}.ws.sw>.gcard{order:3}.ws.nt{grid-template-columns:1fr 1.25fr}.ws.nt.sw{grid-template-columns:1.25fr 1fr}.ws.nt>.tree{display:none}
+.tbody{flex:1;min-height:0;overflow:auto;padding:4px 6px}.sh{color:var(--c);font-weight:700;font-size:12px;margin:8px 0 3px;border-bottom:1px solid var(--b)}.ti{padding:3px 6px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ti:hover{background:#1e2f4a}.ti.on{background:#22d3ee22;color:var(--c);font-weight:700}.ti small{color:var(--m)}#fl label,#pa label{font-size:12px;display:block;padding:2px 0}td.f,td.s.f{outline:3px solid #ffd60a;outline-offset:-3px}th.f{background:#22d3ee;color:#000}
+.card{background:var(--panel);border:1px solid var(--b);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--b);flex-wrap:wrap}.ct{font-weight:700;color:var(--c);margin-right:auto;font-size:12px}
+.gw{position:relative;flex:1;min-height:0}#gs{position:absolute;left:8px;top:8px;font-size:12px;line-height:1.55;background:#04070dd9;border:1px solid var(--b);border-radius:6px;padding:5px 9px;pointer-events:none;max-width:calc(100% - 16px)}#gs small{color:var(--m)}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+.tb2{display:flex;flex-wrap:wrap;gap:5px;padding:5px 8px;border-bottom:1px solid var(--b)}
+#wrap{flex:1;min-height:0;overflow:auto}table{border-collapse:collapse;touch-action:none}
+td,th{font-size:11px;min-width:42px;height:23px;text-align:center;border:1px solid #0006;cursor:crosshair;padding:0 2px}
+th{background:#0a101b;color:var(--c);position:sticky;top:0;left:0;z-index:1}td.s{outline:2px solid #fff;outline-offset:-2px}td.ch{box-shadow:inset 0 0 0 2px var(--l)}
+.ft{display:flex;gap:8px;padding:4px 8px;border-top:1px solid var(--b);color:var(--m);font-size:11px;flex-wrap:wrap}#pair{color:var(--c)}
+details{padding:2px 8px;border-top:1px solid var(--b)}summary{color:var(--c);font-size:12px}#fl{max-height:90px;overflow:auto;padding:4px}
+@media(max-width:900px) and (orientation:portrait){html,body{overflow:auto}.shell{height:auto;min-height:100dvh}.top{flex-wrap:wrap;overflow:visible}.sp{margin-left:0}.ws,.ws.sw,.ws.nt,.ws.nt.sw{flex:none;grid-template-columns:1fr;grid-template-rows:230px minmax(260px,38vh) minmax(500px,64vh)}.ws.nt,.ws.nt.sw{grid-template-rows:minmax(260px,38vh) minmax(500px,64vh)}.ws.sw>.gcard{order:0}#st{max-width:100%;flex:1}}
+canvas{width:100%;height:100%}body{touch-action:manipulation}table{touch-action:pan-x pan-y}body.sm table{touch-action:none}
+.shell{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+@media(pointer:coarse){button,select,input{min-height:40px}input{font-size:16px}td,th{min-width:46px;height:30px;font-size:12px}.ti{padding:8px}#fl label,#pa label{padding:6px 0}}
+@media(max-width:600px){.ws,.ws.sw{grid-template-rows:230px minmax(380px,50vh) minmax(520px,66vh)}.ws.nt,.ws.nt.sw{grid-template-rows:minmax(380px,50vh) minmax(520px,66vh)}.gcard .ft{display:none}#gs{font-size:10px;padding:3px 6px;line-height:1.35}.hd button{min-height:34px;padding:3px 8px;font-size:12px}.hd .ct{font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){#strip{display:none}.chip{min-width:62px;padding:1px 6px}.chip b{font-size:12px}.tb2{flex-wrap:nowrap;overflow-x:auto}.tb2 button{flex:none;min-height:30px;padding:2px 7px;font-size:12px}#amt{min-height:30px;width:64px}.ft span+span{display:none}.hd{padding:2px 8px;gap:4px}.hd button{min-height:28px;padding:1px 7px;font-size:12px}.ct{font-size:11px}.shell{padding:3px;gap:3px}.top{padding:3px 6px}button,select,input{min-height:32px;padding:2px 8px}.tb2{padding:3px 6px;gap:3px}td,th{height:26px}.gcard .ft{display:none}.ws{grid-template-columns:1fr 1.25fr}.ws.nt{grid-template-columns:1fr 1.25fr}}
+#rv{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50}#rv.on{display:flex}
+#rv .bx{background:var(--panel);border:1px solid var(--b);border-radius:10px;max-width:560px;width:92%;max-height:86vh;display:flex;flex-direction:column}
+#rv .bd{overflow:auto;padding:10px 14px;font-size:13px;line-height:1.6}#rv .ac{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--b);justify-content:flex-end}
+td.lv{outline:3px solid #ff2bd6;outline-offset:-3px;box-shadow:inset 0 0 8px #ff2bd6}
+.ws.ng>.gcard{display:none}.ws.ng{grid-template-columns:230px 1fr}.ws.ng.nt{grid-template-columns:1fr}
+@media(max-width:900px) and (orientation:portrait){.ws.ng{grid-template-rows:230px minmax(520px,70vh)}.ws.ng.nt{grid-template-rows:minmax(520px,76vh)}}
+@media(max-width:600px){.ws.ng{grid-template-rows:230px minmax(520px,70vh)}.ws.ng.nt{grid-template-rows:minmax(520px,76vh)}}
+/* ปิดตาราง : กราฟขยายเต็มพื้นที่ */
+html .shell .ws.nb>.bcard{display:none}html .shell .ws.nb{grid-template-columns:230px minmax(0,1fr)}html .shell .ws.nb.nt{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px) and (orientation:portrait){html .shell .ws.nb{grid-template-columns:minmax(0,1fr);grid-template-rows:230px minmax(520px,70vh)}html .shell .ws.nb.nt{grid-template-rows:minmax(520px,76vh)}}
+html.ph .shell .ws.nb,html.ph .shell .ws.nb.nt{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}html.ph .shell .ws.nb:not(.nt)>.gcard{display:none}
+/* v32 : ตารางย่อ + กราฟแคบลง (จอสัมผัส) */
+@media(pointer:coarse){td,th{min-width:32px;height:21px;font-size:10px;padding:0 1px}
+.tb2{gap:3px;padding:3px 5px}.tb2 button,.tb2 #amt{min-height:26px;padding:1px 6px;font-size:11px}.tb2 #amt{width:54px}
+.card:has(#tb) .hd{padding:1px 6px}.card:has(#tb) .ft{font-size:9px;padding:1px 6px}}
+/* v33 : หน้าจูนแบบมือถือ (จอสัมผัส) */
+.ph,.ph body{overflow:hidden;height:100%}.ph .shell{height:100dvh;min-height:0;gap:4px;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+.ph .shell .top{flex-wrap:wrap;overflow:visible;gap:5px;padding:3px 6px}.ph .top button,.ph .top select{min-height:36px;padding:3px 9px;font-size:13px;font-weight:700}
+.ph .top #st{display:block!important;max-width:150px;min-width:90px;flex:0 1 150px}.ph .top .gap{margin-left:auto}
+.ph .shell .ws{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-rows:minmax(0,1fr)}
+.ph .shell .ws.sw{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.ph .shell .ws.sw>.gcard{order:3}.ph .shell .ws.ng{grid-template-columns:minmax(0,1fr)}.ph .shell .ws.ng>.gcard{display:none}
+.ph .shell .ws>.tree{display:none}.ph .shell .ws:not(.nt){grid-template-columns:minmax(0,1fr)}.ph .shell .ws:not(.nt)>.tree{display:flex}.ph .shell .ws:not(.nt)>.card:not(.tree){display:none}
+@media(orientation:portrait){.ph .shell .ws,.ph .shell .ws.sw{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,9fr) minmax(0,11fr)}.ph .shell .ws.sw>.gcard{order:0}.ph .shell .ws.ng,.ph .shell .ws:not(.nt){grid-template-rows:minmax(0,1fr)}}
+.ph .gcard .ft{display:none}.ph .gcard .hd{padding:2px 4px;gap:3px}.ph .gcard .hd .ct{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}.ph .gcard .hd button{min-height:30px;padding:1px 6px;font-size:11px}
+.ph .card:has(#tb) .hd,.ph .tb2{display:none}.ph .card:has(#tb) .ft{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto}.ph .card:has(#tb) .ft #pair~span:not(#info){display:none}
+.ph #tb th{cursor:pointer}.ph .card .ft #pair{display:inline}
+#start{display:none}.ph .card:has(#tb:empty) #wrap{display:none}.ph .card:has(#tb:empty) #start{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px}#start button{min-height:46px;min-width:220px;font-size:15px;font-weight:700}
+#bar{display:none}.ph #bar{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:4px;background:#070b14;border:1px solid var(--b);border-radius:6px;flex-shrink:0}
+.ph #bar button,.ph #bar input{min-height:40px;font-size:14px;font-weight:700;padding:2px 9px}.ph #bar .pm{min-width:52px;font-size:20px}.ph #bar #amt{width:62px}
+#peek{user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}.peek #tb{outline:3px solid var(--g)}.peek #peek{background:var(--g);color:#000}
+.pop{display:none;position:fixed;z-index:40;background:var(--panel);border:1px solid var(--c);border-radius:8px;padding:8px;gap:6px;flex-wrap:wrap;max-width:min(420px,92vw);max-height:70vh;overflow:auto;box-shadow:0 8px 24px #000c}.pop.on{display:flex}.pop button,.pop select{min-height:40px}.pop .badge{width:100%}
+/* v36 : เต็มจอ เห็นทุกช่อง */
+#bar .fo{display:none}.ph.fit #bar .fo{display:inline-block}
+.ph.fit .shell .top,.ph.fit .shell .ws>.gcard,.ph.fit .shell .ws>.tree{display:none}.ph.fit .shell .ws{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.ph.fit .card:has(#tb) .ft #pair{display:none}.ph.fit .card:has(#tb) .ft{padding:0 4px}
+.ph.fit #wrap{overflow:hidden}.ph.fit #tb{table-layout:fixed;width:100%}
+.ph.fit #tb td,.ph.fit #tb th{min-width:0;width:auto;height:var(--fh);line-height:var(--fh);padding:0;font-size:var(--ff);letter-spacing:-.3px;overflow:hidden;white-space:nowrap}
+.ph.fit #tb th{font-size:var(--hf)}.ph.fit #tb td.s{outline-width:1px;outline-offset:-1px}
+.ph.fit .shell{gap:2px}.ph.fit #bar{padding:2px;gap:3px}.ph.fit #bar button,.ph.fit #bar input{min-height:32px;font-size:13px;padding:1px 7px}.ph.fit #bar .pm{min-width:40px}.ph.fit #bar #amt{width:52px}
+.sd2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}#rv.sd .bx{max-width:760px;width:96%}#rv.sd .bd{padding:8px}
+.sdc{border:1px solid var(--b);border-radius:8px;padding:6px;background:#070b14}.sdh{color:var(--c);font-weight:700;text-align:center;padding-bottom:4px;border-bottom:1px solid var(--b)}
+.sdc>button{display:block;width:100%;margin:6px 0;min-height:42px;white-space:normal}.sdf{border-top:1px solid var(--b);padding:6px 0;overflow-wrap:anywhere}.sdf>div{display:flex;gap:6px;margin-top:4px}.sdf button{flex:1}
+</style></head><body>
+<div class="shell">
+<div class="top"><button id="bk" style="display:none" onclick="location.href='/'">← กลับ</button><button id="ipb" style="display:none" onclick="setIp()">⚙ IP เกจ</button><span class="brand">⚡ SMART TUNER</span><span class="badge" id="names">BIN: – | XDF: –</span>
+<button onclick="fb.click()">📂 .bin</button><button onclick="clearFile('bin')">🗑 ล้าง BIN</button><button onclick="fx.click()">📂 .xdf</button><button onclick="clearFile('xdf')">🗑 ล้าง XDF</button><button id="libb" style="display:none" onclick="openLib()">📚 คลัง XDF</button><input type="file" id="fb" hidden><input type="file" id="fx" hidden>
+<button onclick="document.querySelector('.ws').classList.toggle('nt')">☰ พารามิเตอร์</button><button id="gtog" class="l" onclick="toggleGraph()">📈 กราฟ</button><button id="ttog" class="l" onclick="toggleTable()">⊞ ตาราง</button><select id="st" onchange="show(+this.value)" style="display:none"></select><button id="lvb" onclick="toggleLive()">● LIVE</button><button id="fol" style="display:none" onclick="LV.fol=!LV.fol;LV.lastIdx=-1;this.classList.toggle('l',LV.fol)">🎯 ตามจุดสด</button>
+<select class="sp" onchange="setPal(this.value)"><option value="vivid">สี: จัดจ้าน</option><option value="classic">สี: คลาสสิก</option><option value="thermal">สี: Thermal</option></select>
+<button onclick="document.querySelector('.ws').classList.toggle('sw')">⇄ สลับซ้าย/ขวา</button><button class="l" onclick="exp()">💾 ดาวน์โหลด .bin</button><button onclick="review('ดูสรุป')">📝 สรุปการแก้</button><button class="g" onclick="sdMenu()">💾 ไฟล์บน SD</button><input type="file" id="sm" multiple hidden><input type="file" id="smd" webkitdirectory multiple hidden><button class="pk" onclick="sendGauge()">📤 ส่งไปเกจ</button></div>
+<div class="strip" id="live" style="display:none"></div>
+<div class="ws">
+<div class="card tree"><div class="hd"><span class="ct">🗂 พารามิเตอร์</span><input id="q" placeholder="ค้นหา" oninput="fill()" style="width:88px"></div><div class="tbody"><div class="sh">🚩 Flags</div><div id="fl"></div><div class="sh">▦ Tables</div><div id="tl"></div><div class="sh">🩹 Patches</div><div id="pa"></div></div></div>
+<div class="card gcard"><div class="hd"><span class="ct" id="gt">📈 กราฟ</span><button class="g" onclick="setMode()">🔄 2D / 3D</button><button id="gdm" class="l" onclick="nextDrag()" title="เลือกว่าการลากบนกราฟ 3D ทำอะไร">🔄 ลากหมุน</button><button onclick="pkR=!pkR;autoAz();paint()" title="หมุนมุมมอง 3D กลับด้าน 180°">⇆ กลับด้าน 180°</button><button onclick="zoom(1.15)">＋</button><button onclick="zoom(.87)">－</button><button onclick="resetCam()">🎯</button></div>
+<div class="gw"><canvas id="cv"></canvas><div id="gs" class="gs"></div></div><div class="ft"><span>คลิกกราฟ = เคอร์เซอร์ในตารางขยับตาม · ✎ ลากจุดขึ้น/ลงเพื่อปรับค่า · ลากพื้นที่ว่างเพื่อหมุน 3D</span></div></div>
+<div class="card bcard"><div class="hd"><span class="ct">⊞ ตารางแก้ค่า</span><span id="info" style="color:var(--pk);font-weight:700"></span></div>
+<div class="tb2"><input id="amt" type="number" step="any" inputmode="decimal"><button onclick="op('-')">－</button><button onclick="op('+')">＋</button><button onclick="op('%-')">%-</button><button onclick="op('%+')">%+</button><button class="pk" onclick="op('=')">ตั้งค่า</button><button onclick="interp(0)">↔ ไล่ค่า</button><button onclick="interp(1)">↕ ไล่ค่า</button><button onclick="op('~')">เกลี่ย</button>
+<button onclick="selAll()">ทั้งหมด</button><button onclick="op('r')">คืนค่า</button><button onclick="copy()">COPY</button><button onclick="paste()">PASTE</button><button onclick="undo()">↶ ย้อน</button><button id="msel" onclick="toggleSel()"></button><button class="rd" onclick="resetAll()">↺ ล้างทั้งไฟล์</button></div>
+<div id="wrap"><table id="tb"></table></div>
+<div class="ft"><span id="pair"></span><span>แตะ/ลากเลือกช่อง · แก้เฉพาะไฟล์ .bin ในเครื่อง · ซ้อมและทดสอบกับกล่องสำรองก่อนใช้จริง</span></div></div>
+</div></div>
+<div id="rv"><div class="bx"><div class="hd"><span class="ct" id="rvt"></span></div><div class="bd" id="rvb"></div><div class="ac"><button id="rvx">ยกเลิก</button><button class="l" id="rvo">ยืนยัน</button></div></div></div>
+<script>
+const DATA={bins:[],xdfs:[]};const STANDALONE=true;   // true เมื่อสร้างเป็นแอปเดี่ยว (NAT Tuner)
+const $=id=>document.getElementById(id),hex=s=>s==null?NaN:parseInt(s,16);
+const attr=(s,n)=>{const m=new RegExp(n+'="([^"]*)"').exec(s||'');return m?m[1]:null};
+function dt(s){s=s.replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'+').replace(/&lt;|&gt;/g,'').replace(/&quot;/g,'"');
+ if([...s].every(c=>c.charCodeAt(0)<256))try{return new TextDecoder('windows-874').decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch(e){}return s}
+function xdfText(u){if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return b2s(u)}}
+const b2s=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return s};
+function mkAx(s,dsz,dle,bo){bo=bo||0;const e=(/<EMBEDDEDDATA([^>]*)\/>/.exec(s)||[,''])[1],fl=hex(attr(e,'mmedtypeflags'))||0,ei=(/<embedinfo[^>]*>/.exec(s)||[''])[0],mt=(/<MATH[^>]*>/.exec(s)||[''])[0];
+ return{ad:hex(attr(e,'mmedaddress'))+bo,fp:!!(fl&4),sz:+attr(e,'mmedelementsizebits')||dsz,r:+attr(e,'mmedrowcount')||1,c:+attr(e,'mmedcolcount')||1,maj:+attr(e,'mmedmajorstridebits')||0,mn:+attr(e,'mmedminorstridebits')||0,le:!!(fl&2)||(!fl&&!!dle),sg:!!(fl&1),link:attr(ei,'linkobjid'),n:+((/<indexcount>(\d+)/.exec(s)||[,0])[1]),eq:attr(mt,'equation'),dp:+((/<decimalpl>(\d+)/.exec(s)||[,2])[1])}}
+function parseXdf(t){const bm=/<BASEOFFSET([^>]*)>/.exec(t),bo=bm?(+attr(bm[1],'offset')||0)*(+attr(bm[1],'subtract')?-1:1):0;const hd=/<DEFAULTS([^>]*)\/>/.exec(t);const dsz=+attr(hd&&hd[1],'datasizeinbits')||8,dle=+attr(hd&&hd[1],'lsbfirst')||0,T=[];
+ for(const m of t.matchAll(/<XDFTABLE([^>]*)>([\s\S]*?)<\/XDFTABLE>/g)){const b=m[2],o={id:attr(m[1],'uniqueid'),title:((/<title>([\s\S]*?)<\/title>/.exec(b)||[,''])[1]),ax:{}};
+  for(const a of b.matchAll(/<XDFAXIS id="(\w)"[^>]*>([\s\S]*?)<\/XDFAXIS>/g))o.ax[a[1]]=mkAx(a[2],dsz,dle,bo);
+  if(o.ax.z&&!isNaN(o.ax.z.ad))T.push(o)}
+ for(const m of t.matchAll(/<XDFCONSTANT([^>]*)>([\s\S]*?)<\/XDFCONSTANT>/g)){const z=mkAx(m[2],dsz,dle,bo);if(!isNaN(z.ad))T.push({id:attr(m[1],'uniqueid'),title:((/<title>([\s\S]*?)<\/title>/.exec(m[2])||[,''])[1]),ax:{z}})}
+ T.fl=[];for(const m of t.matchAll(/<XDFFLAG([^>]*)>([\s\S]*?)<\/XDFFLAG>/g)){const z=mkAx(m[2],dsz,dle,bo),mk_=/<mask>(\w+)/.exec(m[2]);if(!isNaN(z.ad)&&mk_)T.fl.push({title:(/<title>([\s\S]*?)<\/title>/.exec(m[2])||[,''])[1],z,mask:hex(mk_[1])})}
+
+ T.pa=[];for(const m of t.matchAll(/<XDFPATCH([^>]*)>([\s\S]*?)<\/XDFPATCH>/g)){const hx=s=>((s||'').match(/../g)||[]).map(h=>parseInt(h,16)),e=[...m[2].matchAll(/<XDFPATCHENTRY([^>]*)\/>/g)].map(q=>({ad:hex(attr(q[1],'address'))+bo,p:hx(attr(q[1],'patchdata')),b:hx(attr(q[1],'basedata'))})).filter(x=>!isNaN(x.ad)&&x.p.length);if(e.length)T.pa.push({title:dt((/<title>([\s\S]*?)<\/title>/.exec(m[2])||[,''])[1]),e})}
+ T.forEach(t=>t.title=dt(t.title));T.fl.forEach(f=>f.title=dt(f.title));return T}
+function mk(eq,sz){if(!eq)return null;eq=eq.replace(/x/g,'X').replace(/\^/g,'**');if(!/^[\dX+\-*/().\s]+$/.test(eq))return null;try{const f=new Function('X','return '+eq),a=f(0),b=f(1)-a;
+ if(!isFinite(a)||!isFinite(b))return null;if(b&&Math.abs(f(7)-(a+7*b))<1e-6*(1+Math.abs(a+7*b)))return{f,g:y=>(y-a)/b};
+ const mx=2**Math.min(sz||16,32)-1,pts=[...Array(33)].map((_,i)=>f(mx*i/32));if(!pts.every(isFinite))return{f,g:null};const inc=pts[32]>=pts[0];
+ if(!pts.every((v,i)=>!i||(inc?v>=pts[i-1]:v<=pts[i-1]))||pts[0]===pts[32])return{f,g:null};
+ return{f,g:y=>{let lo=0,hi=mx;for(let i=0;i<50;i++){const m=(lo+hi)/2;((f(m)<y)===inc)?lo=m:hi=m}return(lo+hi)/2}}}catch(e){return null}}
+const stp=a=>(a.mn>0?a.mn:a.maj>0?a.maj:a.sz)/8;
+function rd(dv,a,k){const by=a.sz/8,p=a.ad+k*stp(a);if(![1,2,4].concat(a.fp?[8]:[]).includes(by)||p<0||p+by>dv.byteLength)return NaN;if(a.fp&&by===4)return dv.getFloat32(p,a.le);if(a.fp&&by===8)return dv.getFloat64(p,a.le);
+ return by==1?(a.sg?dv.getInt8(p):dv.getUint8(p)):by==2?(a.sg?dv.getInt16(p,a.le):dv.getUint16(p,a.le)):dv.getUint32(p,a.le)}
+function wr(dv,a,k,r){const by=a.sz/8,p=a.ad+k*stp(a);if(p<0||p+by>dv.byteLength)return;if(a.fp&&(by===4||by===8)){if(p+by<=dv.byteLength&&isFinite(r))by===4?dv.setFloat32(p,r,a.le):dv.setFloat64(p,r,a.le);return}const n=2**(a.sz),lo=a.sg?-n/2:0,hi=a.sg?n/2-1:n-1;r=Math.max(lo,Math.min(hi,Math.round(r)));
+ by==1?dv.setUint8(p,r&255):by==2?dv.setUint16(p,r&65535,a.le):dv.setUint32(p,r>>>0,a.le)}
+function axv(T,dv,a){if(a.link){const t=T.find(x=>x.id==a.link);if(!t)return null;const z=t.ax.z,m=mk(z.eq,z.sz);return Array.from({length:z.r*z.c},(_,k)=>{const v=rd(dv,z,k);return m?m.f(v):v})}
+ if(!isNaN(a.ad)&&a.n){const m=mk(a.eq,a.sz);return Array.from({length:a.n},(_,k)=>{const v=rd(dv,a,k);return m?m.f(v):v})}return null}
+function score(T,dv){const ids=new Set();T.forEach(t=>['x','y'].forEach(k=>t.ax[k]&&t.ax[k].link&&ids.add(t.ax[k].link)));let ok=0,n=0;
+ for(const id of ids){const t=T.find(x=>x.id==id);if(!t)continue;n++;const z=t.ax.z,v=Array.from({length:z.r*z.c},(_,k)=>rd(dv,z,k));
+  while(v.length>2&&v[v.length-1]===2**z.sz-1)v.pop();if(v.length>1&&v.every(x=>!isNaN(x))&&v[0]!==v[v.length-1]&&(v.every((x,i)=>!i||x>=v[i-1])||v.every((x,i)=>!i||x<=v[i-1])))ok++}return n?ok/n:0}
+function smooth(T,dv){let ok=0,n=0;for(const t of T){const z=t.ax.z;if(z.r<7||z.c<7)continue;n++;const v=Array.from({length:z.r*z.c},(_,k)=>rd(dv,z,k));if(v.some(isNaN))continue;
+  const lo=Math.min(...v),hi=Math.max(...v);let d=0,m=0;for(let r=0;r<z.r;r++)for(let c=1;c<z.c;c++){d+=Math.abs(v[r*z.c+c]-v[r*z.c+c-1]);m++}if((hi>lo&&d/m<0.2*(hi-lo))||(hi===lo&&lo>0&&lo<2**z.sz-1))ok++}return n?ok/n:1}
+const fit=(T,dv)=>score(T,dv)*smooth(T,dv);
+const dvOf=u=>new DataView(u.buffer);
+//UI
+let BINS=DATA.bins.map(b=>({name:b.name,u8:Uint8Array.from(atob(b.b64),c=>c.charCodeAt(0))})),XD=DATA.xdfs.map(x=>({name:x.name,T:parseXdf(x.text)}));
+let bi=0,xi=0,buf,orig,dv,TB=[],ti=0,sel=new Set(),hist=[],drag=null,cur=null;
+const mid=u=>{const s=String.fromCharCode(...u.slice(1,8));return/^[\x20-\x7e]+$/.test(s)?s:'?'};
+function pick(){$('names').textContent='BIN: '+(BINS[0]?BINS[0].name+' · '+mid(BINS[0].u8):'–')+'   |   XDF: '+(XD[0]?XD[0].name:'–');
+ if(!BINS.length||!XD.length){buf=null;cur=null;syncTable();$('tb').innerHTML='';$('st').innerHTML='';$('fl').innerHTML='';
+  $('pair').textContent=!BINS.length&&!XD.length?'เริ่มต้น: เลือกไฟล์ .bin 1 ไฟล์ และ .xdf 1 ไฟล์':!BINS.length?'เลือกไฟล์ .bin ต่อ':'เลือกไฟล์ .xdf ต่อ';return}
+ bi=0;xi=0;const sc=fit(XD[0].T,dvOf(BINS[0].u8)),pc=Math.round(sc*100);
+ $('pair').textContent=sc<.9?`⚠ XDF นี้อาจไม่ตรงกับ .bin (ตรงกัน ${pc}%) — ตรวจก่อนแก้`:`✓ แกนตารางสมเหตุสมผล (ตรงกับ XDF ${pc}%)`;
+ buf=BINS[bi].u8.slice();orig=buf.slice();dv=dvOf(buf);hist=[];TB=XD[xi].T.map(t=>{const z=t.ax.z,m=mk(z.eq,z.sz);return{t,z,m,ro:!m||!m.g||(z.maj>0&&z.mn>0)||![8,16,32].concat(z.fp?[64]:[]).includes(z.sz)||z.ad+z.r*z.c*stp(z)>buf.length}});
+ $('pair').textContent+=` · ${TB.length} ตาราง`+(TB.some(x=>x.ro)?` (🔒 ${TB.filter(x=>x.ro).length} อ่านอย่างเดียว)`:' (แก้ได้ทั้งหมด)');
+ $('q').value='';fill();show(Math.max(0,TB.findIndex(x=>!x.ro&&x.z.r>1&&x.z.c>1)))}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function fill(){const q=$('q').value.toLowerCase(),L=TB.map((x,i)=>({x,i})).filter(o=>o.x.t.title.toLowerCase().includes(q));
+ $('st').innerHTML=L.map(o=>`<option value="${o.i}">${o.x.t.title}</option>`).join('');$('st').value=ti;
+ $('tl').innerHTML=L.length?L.map(o=>`<div class="ti${o.i===ti?' on':''}" title="${esc(o.x.t.title)}" onclick="show(${o.i})">${o.x.ro?'🔒':'▦'} ${esc(o.x.t.title)} <small>${o.x.z.r}×${o.x.z.c}</small></div>`).join(''):'<small>(ไม่พบ)</small>'}
+function show(k){ti=k;sel.clear();fr=fcl=-1;cur=TB[k];if(!cur)return;fill();const z=cur.z,R=z.r,C=z.c;
+ const lb=(a,n,d)=>{const v=a&&axv(XD[xi].T,dv,a);return v&&v.length==n?v.map(x=>(+x).toFixed(d)):[...Array(n)].map((_,i)=>i+1)};
+ const xs=lb(cur.t.ax.x,C,1),ys=lb(cur.t.ax.y,R,0);
+ $('amt').value=cur.m&&cur.m.g?+(Math.abs(cur.m.f(1)-cur.m.f(0))*5).toPrecision(2):0;
+ if(PH&&cur.m&&cur.m.g){const d=z.dp;$('amt').value=+Math.max(+$('amt').value,d>0?10**(1-d):1).toPrecision(2)}
+ let h='<tr><th></th>'+xs.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+ for(let r=0;r<R;r++){h+=`<tr><th>${ys[r]}</th>`;for(let c=0;c<C;c++)h+=`<td data-i="${r*C+c}"></td>`}
+ $('tb').innerHTML=h.replace(/<\/th><td/g,'</th><td')+'';{const tn=a=>{const q=a&&a.link&&XD[xi].T.find(z=>z.id==a.link);return q?q.title:''};LB={xs,ys,xn:tn(cur.t.ax.x)||'X',yn:tn(cur.t.ax.y)||'Y'}}{const nv=(a,n)=>{const q=a&&axv(XD[xi].T,dv,a);return q&&q.length==n?q.map(Number):null};LBN={x:nv(cur.t.ax.x,C),y:nv(cur.t.ax.y,R)}}LV.lastIdx=-1;livePos();autoAz();paint();flags()}
+const pOn=(p,d)=>p.e.every(e=>e.p.every((b,k)=>e.ad+k>=0&&e.ad+k<d.byteLength&&d.getUint8(e.ad+k)===b));
+function flags(){const T=XD[xi].T,L=T.fl||[],P=T.pa||[],lab=(on,o,h,txt)=>`<label style="color:${on!==o?'var(--l)':'var(--t)'}"><input type="checkbox" ${on?'checked':''} onchange="${h}"> ${esc(txt)}</label>`;
+ $('fl').innerHTML=L.length?L.map((f,i)=>lab(!!(rd(dv,f.z,0)&f.mask),!!(rd(dvOf(orig),f.z,0)&f.mask),`flip(${i},this.checked)`,f.title)).join(''):'<small>(ไม่มี)</small>';
+ $('pa').innerHTML=P.length?P.map((p,i)=>lab(pOn(p,dv),pOn(p,dvOf(orig)),`pflip(${i},this.checked)`,p.title)).join(''):'<small>(ไม่มี)</small>'}
+function pflip(i,on){const p=XD[xi].T.pa[i];hist.push(buf.slice());p.e.forEach(e=>(on?e.p:e.b).forEach((b,k)=>{if(e.ad+k>=0&&e.ad+k<buf.length)dv.setUint8(e.ad+k,b)}));flags();paint()}
+function flip(i,on){const f=XD[xi].T.fl[i];hist.push(buf.slice());let v=rd(dv,f.z,0);v=on?(v|f.mask):(v&~f.mask);wr(dv,f.z,0,v);flags();paint()}
+let clip=null;
+function bnd(){const C=cur.z.c,ix=[...sel];return{r0:Math.min(...ix.map(i=>i/C|0)),r1:Math.max(...ix.map(i=>i/C|0)),c0:Math.min(...ix.map(i=>i%C)),c1:Math.max(...ix.map(i=>i%C))}}
+function copy(){if(!sel.size)return;const b=bnd(),C=cur.z.c;clip={h:b.r1-b.r0+1,w:b.c1-b.c0+1,v:[]};for(let r=b.r0;r<=b.r1;r++)for(let c=b.c0;c<=b.c1;c++)clip.v.push(V(r*C+c));$('info').textContent='คัดลอก '+clip.h+'×'+clip.w+' ช่อง'}
+function paste(){if(cur.ro)return notice('อ่านอย่างเดียว');if(!clip||!sel.size)return;hist.push(buf.slice());const C=cur.z.c,R=cur.z.r,b=bnd();
+ for(let r=0;r<clip.h;r++)for(let c=0;c<clip.w;c++)if(b.r0+r<R&&b.c0+c<C)wr(dv,cur.z,(b.r0+r)*C+b.c0+c,cur.m.g(clip.v[r*clip.w+c]));paint()}
+function interp(v){if(cur.ro)return notice('อ่านอย่างเดียว');if(sel.size<3)return;hist.push(buf.slice());const C=cur.z.c,b=bnd();
+ if(!v&&b.c1>b.c0)for(let r=b.r0;r<=b.r1;r++){const a=V(r*C+b.c0),e=V(r*C+b.c1);for(let c=b.c0;c<=b.c1;c++)wr(dv,cur.z,r*C+c,cur.m.g(a+(e-a)*(c-b.c0)/(b.c1-b.c0)))}
+ if(v&&b.r1>b.r0)for(let c=b.c0;c<=b.c1;c++){const a=V(b.r0*C+c),e=V(b.r1*C+c);for(let r=b.r0;r<=b.r1;r++)wr(dv,cur.z,r*C+c,cur.m.g(a+(e-a)*(r-b.r0)/(b.r1-b.r0)))}paint()}
+const sum8=u=>{let s=0;for(let i=0;i<u.length;i++)s+=u[i];return s&255};
+const V=i=>{const r=rd(dv,cur.z,i);return cur.m?cur.m.f(r):r},O=i=>{const r=rd(dvOf(orig),cur.z,i);return cur.m?cur.m.f(r):r};
+const PAL={vivid:x=>[`hsl(${(1-x)*240},75%,${28+x*6}%)`,0],classic:x=>[`hsl(${(1-x)*120},70%,32%)`,0],thermal:x=>[`hsl(${x*55},100%,${12+x*55}%)`,x>.62]};
+let palN='vivid';const pal=x=>PAL[palN](Math.max(0,Math.min(1,x)));
+let peek=false,fitDp=null;function paint(){syncTable();const R=cur.z.r,C=cur.z.c,n=R*C,v=[...Array(n)].map((_,i)=>(peek?O:V)(i)),f=v.filter(isFinite),lo=Math.min(...f),hi=Math.max(...f);let ch=0;
+ document.querySelectorAll('#tb td').forEach(td=>{const i=+td.dataset.i,x=(v[i]-lo)/(hi-lo||1),d=cur.z.dp,[bg,dk]=pal(x);td.textContent=isFinite(v[i])?v[i].toFixed(Math.abs(v[i])>=1000?0:d):'–';
+  td.style.background=bg;td.style.color=dk?'#000':'#fff';const c=rd(dv,cur.z,i)!==rd(dvOf(orig),cur.z,i);if(c)ch++;td.className=(sel.has(i)?'s ':'')+(c?'ch ':'')+(fr>=0&&fcl>=0&&i===fr*C+fcl?'f':'')+(LV.on&&LV.idx===i?' lv':'')});
+ document.querySelectorAll('#tb th.f').forEach(h=>h.classList.remove('f'));if(fcl>=0&&tb.rows[0]&&tb.rows[0].cells[fcl+1])tb.rows[0].cells[fcl+1].classList.add('f');if(fr>=0&&tb.rows[fr+1])tb.rows[fr+1].cells[0].classList.add('f');
+ const s=[...sel].map(i=>v[i]),d=cur.z.dp;
+ $('info').textContent=s.length?`เลือก ${s.length} ช่อง · ${Math.min(...s).toFixed(d)} – ${Math.max(...s).toFixed(d)} · เฉลี่ย ${(s.reduce((a,b)=>a+b)/s.length).toFixed(d)}`:'ลากเลือกช่อง';
+ draw(v,R,C,lo,hi);autosave()}
+function rect(a,b){const C=cur.z.c;sel.clear();const r0=Math.min(a/C|0,b/C|0),r1=Math.max(a/C|0,b/C|0),c0=Math.min(a%C,b%C),c1=Math.max(a%C,b%C);for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)sel.add(r*C+c);paint()}
+const tb=$('tb');
+const PH=matchMedia('(pointer:coarse)').matches;
+let selMode=!matchMedia('(pointer:coarse)').matches,tap=null;
+function syncSel(){document.body.classList.toggle('sm',selMode);$('msel').textContent=PH?(selMode?'✥ ลากเลือก':'✋ เลื่อน'):selMode?'✥ โหมด: ลากเลือก':'✋ โหมด: เลื่อน'}
+function toggleSel(){selMode=!selMode;syncSel()}
+/* ลากเลือกช่อง : ลากถึงขอบแล้วตารางเลื่อนตามไปเรื่อย ๆ (ตารางสุดแล้วจะเลื่อนทั้งหน้าต่อ) */
+let AS=null;
+function viewBox(){const w=$('wrap'),a=w.getBoundingClientRect(),h=tb.rows[0].cells[0];
+ return{l:Math.max(a.left,0)+h.offsetWidth,t:Math.max(a.top,0)+h.offsetHeight,r:Math.min(a.left+w.clientWidth,innerWidth),b:Math.min(a.top+w.clientHeight,innerHeight)}}
+function dragTo(){const v=viewBox(),x=Math.max(v.l+2,Math.min(v.r-3,AS.x)),y=Math.max(v.t+2,Math.min(v.b-3,AS.y)),td=document.elementFromPoint(x,y),c=td&&td.closest&&td.closest('#tb td');
+ if(c&&+c.dataset.i!==AS.last){AS.last=+c.dataset.i;rect(drag,AS.last)}}
+function scrollStep(now){if(drag===null||!AS)return;const dt=Math.min(50,now-AS.now)/1000;AS.now=now;
+ if(AS.moved){const v=viewBox(),E=44,sp=(p,lo,hi)=>p>hi-E?Math.min(1,(p-hi+E)/E):p<lo+E?-Math.min(1,(lo+E-p)/E):0,
+   kx=sp(AS.x,v.l,v.r),ky=sp(AS.y,v.t,v.b),step=k=>Math.sign(k)*Math.max(1,Math.round((80+620*Math.abs(k))*dt));
+  /* เลื่อนเฉพาะทิศที่นิ้วลากไป : แตะใกล้ขอบแล้วลากทางอื่นจะไม่ไหลเอง */
+  const go=(k,d)=>k&&Math.sign(k)===Math.sign(d)?step(k):0,dx=go(kx,AS.dx),dy=go(ky,AS.dy),w=$('wrap'),ox=w.scrollLeft,oy=w.scrollTop;
+  if(dx||dy){w.scrollLeft+=dx;w.scrollTop+=dy;if(dy&&w.scrollTop===oy)scrollBy(0,dy);dragTo()}}
+ AS.raf=requestAnimationFrame(scrollStep)}
+function dragEnd(){drag=null;if(AS){cancelAnimationFrame(AS.raf);AS=null}}
+tb.addEventListener('pointerdown',e=>{const td=e.target.closest('td');if(!td)return;const i=+td.dataset.i;
+ if(e.pointerType==='touch'&&!selMode){tap={i,x:e.clientX,y:e.clientY,m:false};return}
+ dragEnd();drag=i;fr=i/cur.z.c|0;fcl=i%cur.z.c;rect(i,i);
+ AS={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,dx:0,dy:0,moved:false,last:i,now:performance.now()};AS.raf=requestAnimationFrame(scrollStep)});
+addEventListener('pointermove',e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap.m=true;if(drag===null||!AS||e.pointerId!==AS.id)return;
+ if(Math.abs(e.clientX-AS.x)>1)AS.dx=Math.sign(e.clientX-AS.x);if(Math.abs(e.clientY-AS.y)>1)AS.dy=Math.sign(e.clientY-AS.y);
+ AS.x=e.clientX;AS.y=e.clientY;if(Math.hypot(AS.x-AS.x0,AS.y-AS.y0)>8)AS.moved=true;if(AS.moved)dragTo()});
+addEventListener('pointerup',()=>{dragEnd();if(tap&&!tap.m){const i=tap.i;fr=i/cur.z.c|0;fcl=i%cur.z.c;rect(i,i)}tap=null});
+addEventListener('pointercancel',()=>{dragEnd();tap=null});
+function op(k,av){if(!cur)return;if(cur.ro)return notice('ตารางนี้อ่านอย่างเดียว');if(!sel.size)return notice('เลือกช่องก่อน');const a=av!==undefined?av:parseFloat($('amt').value);if(!'r~'.includes(k[0])&&isNaN(a))return;
+ hist.push(buf.slice());if(hist.length>60)hist.shift();const z=cur.z,R=z.r,C=z.c,v=[...Array(R*C)].map((_,i)=>V(i));
+ for(const i of sel){let x=v[i];if(k=='+')x+=a;else if(k=='-')x-=a;else if(k=='%+')x*=1+a/100;else if(k=='%-')x*=1-a/100;else if(k=='=')x=a;else if(k=='r')x=O(i);
+  else if(k=='~'){const r=i/C|0,c=i%C;let s=0,n=0;for(let y=r-1;y<=r+1;y++)for(let w=c-1;w<=c+1;w++)if(y>=0&&y<R&&w>=0&&w<C&&isFinite(v[y*C+w])){s+=v[y*C+w];n++}x=s/n}
+  if(isFinite(x))wr(dv,z,i,cur.m.g(x))}paint()}
+function undo(){if(hist.length){buf.set(hist.pop());paint()}}
+async function setIp(){const v=await askPrompt('IP ของเกจ (ค่าเริ่มต้น 192.168.4.1)',LS('tuner.ip')||'192.168.4.1');if(v&&/^[\w.\-]+$/.test(v.trim()))LSset('tuner.ip',v.trim())}
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* กล่องข้อความในตัวแอป (แทน alert/confirm/prompt ที่บางที่ เช่น หน้าตัวอย่างใน Claude/iframe ถูกบล็อกแล้วตอบ "ไม่" เงียบๆ) */
+function askConfirm(msg,okTxt){return new Promise(res=>{$('rvt').textContent='ยืนยัน';$('rvb').innerHTML='<div>'+esc(msg).replace(/\n/g,'<br>')+'</div>';$('rvo').style.display='';$('rvo').textContent=okTxt||'ตกลง';$('rvx').textContent='ยกเลิก';const done=v=>{$('rv').classList.remove('on');res(v)};$('rvx').onclick=()=>done(false);$('rvo').onclick=()=>done(true);$('rv').classList.add('on')})}
+function notice(msg){return new Promise(res=>{$('rvt').textContent='แจ้งเตือน';$('rvb').innerHTML='<div>'+esc(msg).replace(/\n/g,'<br>')+'</div>';$('rvo').style.display='none';$('rvx').textContent='ปิด';const done=()=>{$('rv').classList.remove('on');res()};$('rvx').onclick=done;$('rv').classList.add('on')})}
+function askPrompt(msg,def){return new Promise(res=>{$('rvt').textContent='ตั้งค่า';$('rvb').innerHTML='<div>'+esc(msg)+'</div><input id="rvi" style="width:100%;margin-top:8px" value="'+esc(def||'').replace(/"/g,'&quot;')+'">';$('rvo').style.display='';$('rvo').textContent='บันทึก';$('rvx').textContent='ยกเลิก';const done=v=>{$('rv').classList.remove('on');res(v)};$('rvx').onclick=()=>done(null);$('rvo').onclick=()=>done($('rvi').value);$('rv').classList.add('on')})}
+const fixSum=()=>{if(sum8(orig)===0){buf[0]=0;buf[0]=(256-sum8(buf))&255}};
+function review(act){return new Promise(res=>{const o=dvOf(orig);let tot=0,mx=0,rows='';
+ for(const x of TB){const z=x.z,N=z.r*z.c;let n=0,m=0;for(let i=0;i<N;i++){const a=rd(o,z,i),b=rd(dv,z,i);if(a!==b){n++;const va=x.m?x.m.f(a):a,vb=x.m?x.m.f(b):b,p=Math.abs(vb-va)/(Math.abs(va)||1)*100;if(p>m)m=p}}
+  if(n){tot+=n;mx=Math.max(mx,m);rows+=`<div>▦ <b>${esc(x.t.title)}</b> — ${n} ช่อง · เปลี่ยนสูงสุด <span style="color:${m>25?'var(--r)':'var(--l)'}">${m.toFixed(1)}%</span></div>`}}
+ const T=XD[xi]?XD[xi].T:{};(T.fl||[]).forEach(f=>{const a=rd(o,f.z,0)&f.mask,b=rd(dv,f.z,0)&f.mask;if(!a!==!b){tot++;rows+=`<div>🚩 ${esc(f.title)}: ${b?'เปิด':'ปิด'}</div>`}});(T.pa||[]).forEach(p=>{if(pOn(p,dv)!==pOn(p,o)){tot++;rows+=`<div>🩹 ${esc(p.title)}: ${pOn(p,dv)?'ใช้แพตช์':'เอาแพตช์ออก'}</div>`}});
+ const view=act==='ดูสรุป';$('rvt').textContent='📝 สรุปการแก้ไข — '+(BINS[0]?BINS[0].name:'');
+ $('rvb').innerHTML=(tot?rows:'<div>ยังไม่มีการแก้ไข (ไฟล์เหมือนเดิม)</div>')+(mx>25?'<div style="color:var(--r);margin-top:6px">⚠ มีช่องที่เปลี่ยนมากกว่า 25% — ตรวจให้แน่ใจ</div>':'')+(view?'':(sum8(orig)===0?`<div style="color:var(--m);margin-top:8px">checksum จะถูกปรับให้อัตโนมัติ · ซ้อมแฟลชและทดสอบกับกล่องสำรองก่อนใช้จริง</div>`:`<div style="color:var(--r);margin-top:8px">⚠ checksum ของไฟล์นี้ไม่ตรงรูปแบบที่แอปรู้จัก (ผลรวมไบต์ ≠ 0) แอปจะไม่ปรับให้ ตรวจก่อนแฟลช · ซ้อมและทดสอบกับกล่องสำรองก่อนใช้จริง</div>`));
+ $('rvo').style.display=view?'none':'';$('rvo').textContent='ยืนยัน: '+act;$('rvx').textContent=view?'ปิด':'ยกเลิก';
+ const done=v=>{$('rv').classList.remove('on');res(v)};$('rvx').onclick=()=>done(false);$('rvo').onclick=()=>done(true);$('rv').classList.add('on')})}
+async function exp(){if(!buf)return notice('ยังไม่ได้เลือกไฟล์ .bin');if(!await review('ดาวน์โหลด/บันทึกไฟล์'))return;fixSum();saveBin()}
+const onGauge=/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)&&location.hostname!=='127.0.0.1';   // เปิดจากหน้าเว็บของเกจโดยตรง (http://192.168.4.1/tuner)
+/* ===== คลัง XDF ในแอป (xdf/index.json + ไฟล์ .xdf ที่แพ็กมากับ APK / แอปเดี่ยว) — ไม่มีในหน้าเว็บของเกจ ===== */
+let LIB=null;
+async function libInit(){try{const r=await fetch('xdf/index.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(Array.isArray(j)&&j.length){LIB=j.map(o=>({file:o.file,name:o.name||String(o.file).replace(/\.xdf$/i,''),T:null,text:null,score:null}));const cnt={};LIB.forEach(o=>{cnt[o.name]=(cnt[o.name]||0)+1});const seen={};LIB.forEach(o=>{if(cnt[o.name]>1){seen[o.name]=(seen[o.name]||0)+1;o.name+=' ('+seen[o.name]+')'}});$('libb').style.display=''}}catch(e){}}
+async function libLoad(o){if(o.T)return;try{const r=await fetch('xdf/'+encodeURIComponent(o.file));o.text=xdfText(new Uint8Array(await r.arrayBuffer()));o.T=parseXdf(o.text)}catch(e){o.T=[]}}
+async function openLib(){if(!LIB)return;$('rvt').textContent='📚 คลัง XDF ในแอป';$('rvb').innerHTML='กำลังอ่านรายการ…';$('rvo').style.display='none';$('rvx').textContent='ปิด';$('rvx').onclick=()=>$('rv').classList.remove('on');$('rv').classList.add('on');
+ for(const o of LIB)await libLoad(o);const d=BINS[0]?dvOf(BINS[0].u8):null;LIB.forEach(o=>{o.score=d&&o.T.length?fit(o.T,d):null});
+ const mc=d?mid(BINS[0].u8).slice(0,3).toUpperCase():'',pm=o=>!!mc&&mc!=='?'&&o.name.toUpperCase().includes(mc),key=o=>(o.score==null?-1:o.score)+(pm(o)?.05:0);
+ const L=LIB.map((o,i)=>({o,i})).sort((a,b)=>key(b.o)-key(a.o)||a.o.name.localeCompare(b.o.name)),best=L[0]&&L[0].o.score!=null&&L[0].o.score>=.9?L[0].i:-1;
+ $('rvb').innerHTML=`<div style="color:var(--m);margin-bottom:6px">${d?'เรียงตามความตรงกับ .bin ที่เปิดอยู่ ('+esc(BINS[0].name)+') — ⭐ = ตรงที่สุด':'ยังไม่ได้เลือก .bin — เลือก .bin ก่อน แอปจะเรียงไฟล์ที่ตรงที่สุดขึ้นก่อน'}</div>`+
+  L.map(({o,i})=>`<div class="ti" style="white-space:normal;padding:9px 6px;border-bottom:1px solid var(--b)" onclick="libPick(${i})">${i===best?'⭐ ':''}<b>${esc(o.name)}</b> <small>${o.T.length?o.T.length+' ตาราง':'อ่านไม่ได้'}${o.score!=null?' · ตรงกัน '+Math.round(o.score*100)+'%':''}</small>${pm(o)?' <small style="color:var(--l)">✓ รหัสรุ่นตรง '+esc(mc)+'</small>':''}</div>`).join('')}
+async function libPick(i){const o=LIB[i];$('rv').classList.remove('on');if(!o.T.length)return notice('อ่านไฟล์ XDF นี้ไม่ได้');if(!(await ok()))return;XD=[{name:o.name,T:o.T}];idbSet('xdf',{name:o.name,text:o.text});pick()}
+const gaugeIp=()=>{let c='';try{c=JSON.parse(localStorage.getItem('nat.cfg')||'{}').ip||''}catch(e){}return c||(onGauge?location.hostname:'')||LS('tuner.ip')||'192.168.4.1'};
+/* ===== ค่าสดจากเกจ (WebSocket ws://<ip>:81/ ข้อความ {"t":"d",rpm,tps,inj,spk,af,...}) — อ่านอย่างเดียว ===== */
+let LV={on:false,ws:null,d:null,fol:false,pos:null,idx:-1,lastIdx:-1,rt:null,last:0};
+function toggleLive(){LV.on?liveStop():liveStart()}
+function liveStart(){LV.on=true;$('lvb').classList.add('l');$('live').style.display='';$('fol').style.display='';liveConn()}
+function liveStop(){LV.on=false;clearTimeout(LV.rt);if(LV.ws){try{LV.ws.onclose=LV.ws.onerror=null;LV.ws.close()}catch(e){}LV.ws=null}LV.pos=null;LV.idx=-1;LV.d=null;
+ $('lvb').classList.remove('l');$('lvb').textContent='● LIVE';$('live').style.display='none';$('fol').style.display='none';if(cur)paint()}
+function liveConn(){if(!LV.on)return;$('lvb').textContent='◌ กำลังต่อเกจ…';let w;try{w=new WebSocket('ws://'+gaugeIp()+':81/')}catch(e){LV.rt=setTimeout(liveConn,2000);return}
+ LV.ws=w;w.onmessage=e=>{if(typeof e.data!=='string')return;let o;try{o=JSON.parse(e.data)}catch(x){return}if(o.t==='hello')$('lvb').textContent='● LIVE (เชื่อมแล้ว)';else if(o.t==='d')onLiveData(o)};
+ w.onclose=w.onerror=()=>{if(LV.ws===w){LV.ws=null;if(LV.on){$('lvb').textContent='◌ ต่อไม่ได้ ลองใหม่…';LV.rt=setTimeout(liveConn,2000)}}}}
+function onLiveData(o){LV.d=o;const n=Date.now();if(n-LV.last<110)return;LV.last=n;const f=(v,d)=>v==null?'–':(+v).toFixed(d),on=o.s===2;
+ $('live').innerHTML=[['RPM',on?o.rpm:'–','var(--c)'],['TPS %',f(o.tps,1)],['INJ ms',f(o.inj,2)],['IGN °',f(o.spk,1)],['AFR',f(o.af,1),'var(--l)'],['O2 V',f(o.o2,2)],['ECT °C',f(o.eot,0)],['BAT V',f(o.bat,1)],['LTFT',f(o.lt,3)],['STFT',f(o.st,3)]].map(([a,b,c])=>`<div class="chip"><small>${a}</small><b${c?` style="color:${c}"`:''}>${b}</b></div>`).join('')+(on?'':'<div class="chip"><small>ECU</small><b style="color:var(--g)">ยังไม่ออนไลน์</b></div>');
+ livePos();if(cur)paint()}
+function frac(a,v){const n=a.length;if(n<2)return 0;for(let i=0;i<n-1;i++){const p=a[i],q=a[i+1];if(p!==q&&v>=Math.min(p,q)&&v<=Math.max(p,q))return i+(v-p)/(q-p)}return (v<=a[0])===(a[n-1]>a[0])?0:n-1}
+const axKind=a=>a?(Math.max(...a)>=300?'rpm':'tps'):null;
+function livePos(){LV.pos=null;LV.idx=-1;const d=LV.d;if(!LV.on||!d||!cur||!LBN.x||!LBN.y||cur.z.r<2||cur.z.c<2)return;const kx=axKind(LBN.x),ky=axKind(LBN.y);
+ if(!((kx==='tps'&&ky==='rpm')||(kx==='rpm'&&ky==='tps')))return;const val=k=>k==='rpm'?d.rpm:d.tps,fx=frac(LBN.x,val(kx)),fy=frac(LBN.y,val(ky));
+ LV.pos={fx,fy};LV.idx=Math.round(fy)*cur.z.c+Math.round(fx);if(LV.fol&&LV.idx!==LV.lastIdx){LV.lastIdx=LV.idx;fr=Math.round(fy);fcl=Math.round(fx);reveal(LV.idx,1)}}
+function liveVal(){if(!LV.pos)return null;const{fx,fy}=LV.pos,R=cur.z.r,C=cur.z.c,x0=Math.min(Math.floor(fx),C-1),y0=Math.min(Math.floor(fy),R-1),x1=Math.min(x0+1,C-1),y1=Math.min(y0+1,R-1),tx=fx-x0,ty=fy-y0,g=(r,c)=>V(r*C+c);
+ return g(y0,x0)*(1-tx)*(1-ty)+g(y0,x1)*tx*(1-ty)+g(y1,x0)*(1-tx)*ty+g(y1,x1)*tx*ty}
+async function sendGauge(){if(!buf)return notice('ยังไม่ได้เลือกไฟล์ .bin');if(!await review('ส่งไปเกจ'))return;fixSum();
+ const ip=gaugeIp();
+ const fd=new FormData();fd.append('file',new File([buf],'flash.bin'),'flash.bin');$('pair').textContent='กำลังอัปโหลดไปเกจ '+ip+' …';
+ const x=new XMLHttpRequest();x.open('POST',(onGauge?'':'http://'+ip)+'/flash/upload');x.timeout=60000;
+ x.upload.onprogress=e=>{if(e.lengthComputable)$('pair').textContent='อัปโหลดไปเกจ '+Math.round(e.loaded*100/e.total)+'%'};
+ x.onload=async()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}
+  if(r.ok){$('pair').textContent='✓ อัปโหลดไปเกจสำเร็จ';try{const i=await(await fetch((onGauge?'':'http://'+ip)+'/flash/info',{cache:'no-store'})).json();LSset('nat.flashFile',JSON.stringify({name:(BINS[0]?BINS[0].name:'flash')+'.bin',size:i.size,crc:i.crc}))}catch(e){}if(await askConfirm(STANDALONE?'อัปโหลดสำเร็จ\nเปิดหน้าแฟลชของเกจ (http://'+ip+'/flash) เพื่อตรวจรายการและสั่งแฟลชต่อหรือไม่?':'อัปโหลดสำเร็จ\nไปหน้าแฟลชในแอปเพื่อตรวจรายการและสั่งแฟลชต่อหรือไม่?','ไปต่อ'))location.href=STANDALONE?'http://'+ip+'/flash':'/?sub=flash'}
+  else{$('pair').textContent='✗ อัปโหลดไม่สำเร็จ';notice('อัปโหลดไม่สำเร็จ: '+(r.err||x.status))}};
+ x.onerror=x.ontimeout=()=>{$('pair').textContent='✗ เชื่อมต่อเกจไม่ได้';notice('เชื่อมต่อเกจไม่ได้ — ต่อ Wi-Fi ของเกจ (NAT-GAUGE) ก่อน')};x.send(fd)}
+/* ===== เพิ่มไฟล์ลง SD การ์ดของเกจ (โฟลเดอร์ /TUNER — ไม่ขึ้นในเมนูแฟลชจาก SD) ===== */
+let SDF=null,SDSEL=new Set(),SDBUSY=false,SDERR='',SDDIR='',SDDIRS=[];
+const sdUrl=p=>(onGauge?'':'http://'+gaugeIp())+'/sd/tuner/'+p;
+const sdNet=e=>e&&e.name!=='Error'?'เชื่อมต่อเกจไม่ได้ ตรวจว่าต่อ Wi-Fi ของเกจอยู่':e.message;
+async function sdReq(p,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(sdUrl(p),Object.assign({cache:'no-store',signal:c.signal},opt));
+    if(r.status===404&&!/json/.test(r.headers.get('content-type')||''))throw new Error('ต้องอัปเดตเฟิร์มแวร์เกจก่อน');
+    if(/json/.test(r.headers.get('content-type')||'')){const j=await r.json();if(!j.ok)throw new Error(j.err||r.status);return j}
+    if(!r.ok)throw new Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}finally{clearTimeout(t)}}
+const sdClose=()=>$('rv').classList.remove('on','sd');
+function sdDraw(){const L=SDF||[],bt='style="min-height:40px;margin:3px 4px 3px 0"';
+  const col=(k,K)=>{const g=L.map((f,i)=>({f,i})).filter(o=>o.f.n.toLowerCase().endsWith('.'+k));
+    return `<div class="sdc"><div class="sdh">ไฟล์ ${K} (${g.length})</div><button onclick="sdAdd('${k}')">➕ เพิ่ม .${k}</button>`+(g.length?`<button onclick="sdAll('.${k}')">เลือกทั้งช่อง</button>`:'')
+      +(SDF===null?`<div>${SDERR?'–':'กำลังอ่านรายการ…'}</div>`:g.map(({f,i})=>`<div class="sdf"><label style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" ${SDSEL.has(f.n)?'checked':''} onchange="sdTick(${i},this.checked)"><span style="min-width:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(f.b)} <small>${Math.ceil(f.s/1024)} KB</small></span></label><div><button class="l" onclick="sdOpenFile(${i})">เปิดจูน</button></div></div>`).join('')||`<div>ยังไม่มีไฟล์ .${k}</div>`)+'</div>'};
+  $('rvt').textContent='💾 ไฟล์บน SD (โฟลเดอร์ TUNER'+(SDDIR?'/'+sdLabel(SDDIR):'')+')';
+  $('rvb').innerHTML=`<div><button ${bt} class="g" onclick="sdAdd()">➕ เพิ่มหลายไฟล์</button><button ${bt} onclick="sdCurBin()">เก็บ BIN ที่เปิดอยู่</button><button ${bt} onclick="sdCurXdf()">เก็บ XDF ที่เปิดอยู่</button><button ${bt} onclick="sdRefresh()">⟳ รีเฟรช</button><button ${bt} onclick="sdNewDir()">📁 สร้างโฟลเดอร์</button>${!IOS&&!matchMedia('(pointer:coarse)').matches?`<button ${bt} onclick="$('smd').click()">เพิ่มทั้งโฟลเดอร์</button>`:''}<button ${bt} class="rd" onclick="sdDel()">🗑 ลบที่เลือก (<span id="sdn">${SDSEL.size}</span>)</button></div>`
+    +`<div>เปิดอยู่: BIN ${esc(BINS[0]?BINS[0].name:'–')} | XDF ${esc(XD[0]?XD[0].name:'–')}</div>`
+    +(SDERR?`<div style="color:var(--r)">${esc(SDERR)}</div>`:'')
+    +`<div>${SDDIR?`<button ${bt} onclick="sdGo(-1)">◀ กลับ</button><button ${bt} class="rd" onclick="sdRmDir()">ลบโฟลเดอร์นี้</button><button ${bt} onclick="sdRenDir()">เปลี่ยนชื่อโฟลเดอร์</button> 📂 ${esc(sdLabel(SDDIR))}`:SDDIRS.map((d,i)=>`<button ${bt} onclick="sdGo(${i})">📁 ${esc(d.l||d.n)}</button>`).join('')}</div>`
+    +`<div class="sd2">${col('bin','BIN')}${col('xdf','XDF')}</div>`;
+  $('rvo').style.display='none';$('rvx').textContent='ปิด';$('rvx').onclick=sdClose;$('rv').classList.add('on','sd')}
+/* เลือกไฟล์จากเครื่อง ; ไม่ระบุ k = ทั้ง .bin และ .xdf */
+function sdAdd(k){if(!IOS)$('sm').accept=k?'.'+k:'.bin,.xdf';$('sm').click()}
+async function sdRefresh(){SDF=null;SDERR='';sdDraw();
+  try{const dir=SDDIR,r=await sdReq('list'+(dir?'?dir='+encodeURIComponent(dir):'')),pre=dir?dir+'/':'';if(!dir)SDDIRS=(r.dirs||[]).sort((a,b)=>(a.l||a.n).localeCompare(b.l||b.n));
+    SDF=r.files.map(f=>({n:pre+f.n,b:f.n,s:f.s})).sort((a,b)=>a.n.localeCompare(b.n));SDSEL=new Set(SDF.map(f=>f.n).filter(n=>SDSEL.has(n)))}catch(e){SDERR=sdNet(e);if(e.message==='FOLDER NOT FOUND'){SDDIR='';return sdRefresh()}}
+  if($('rv').classList.contains('on'))sdDraw()}
+function sdMenu(){SDSEL.clear();sdRefresh()}
+/* โฟลเดอร์ (ชั้นเดียว ใต้ /TUNER) */
+const sdLabel=n=>{const x=SDDIRS.find(d=>d.n===n);return(x&&x.l)||n};
+const sdApi=(p,dir,more)=>sdReq('../'+p,{method:'POST',body:new URLSearchParams({dir,tuner:'1',...more})});
+function sdGo(i){if(SDBUSY)return;SDDIR=i<0?'':SDDIRS[i].n;SDSEL.clear();sdRefresh()}
+async function sdNewDir(){const n=(window.prompt('ชื่อโฟลเดอร์ใหม่ (ภาษาไทย/อังกฤษได้)','')||'').trim();if(!n||SDBUSY)return;
+  SDBUSY=true;let err='';try{await sdApi('mkdir',n);SDDIR='';SDSEL.clear()}catch(e){err='สร้างโฟลเดอร์ไม่สำเร็จ: '+sdNet(e)}
+  SDBUSY=false;await sdRefresh();if(err){SDERR=err;sdDraw()}}
+async function sdRenDir(){const d=SDDIR;if(SDBUSY||!d)return;const cur=sdLabel(d),label=(window.prompt('ชื่อโฟลเดอร์ (ภาษาไทย/อังกฤษได้)',cur)||'').trim();if(!label||label===cur)return;
+  SDBUSY=true;let err='';try{await sdApi('labeldir',d,{label});const x=SDDIRS.find(v=>v.n===d);if(x)x.l=label}catch(e){err='เปลี่ยนชื่อไม่สำเร็จ: '+sdNet(e)}
+  SDBUSY=false;await sdRefresh();if(err){SDERR=err;sdDraw()}}
+async function sdRmDir(){const d=SDDIR;if(SDBUSY||!d)return;
+  if(!await askConfirm('ลบโฟลเดอร์ '+sdLabel(d)+' และไฟล์ทั้งหมดข้างใน ('+SDF.length+' ไฟล์ .bin/.xdf รวมไฟล์อื่นที่ไม่แสดง) ?\nกู้คืนไม่ได้','ลบ'))return sdDraw();
+  SDBUSY=true;let err='';try{await sdApi('rmdir',d,{all:'1'});SDDIR='';SDSEL.clear()}catch(e){err='ลบโฟลเดอร์ไม่สำเร็จ: '+sdNet(e)}
+  SDBUSY=false;await sdRefresh();if(err){SDERR=err;sdDraw()}}
+function sdTick(i,on){SDSEL[on?'add':'delete'](SDF[i].n);$('sdn').textContent=SDSEL.size}
+function sdAll(ext){const g=SDF.map(f=>f.n).filter(n=>n.toLowerCase().endsWith(ext)),on=!g.every(n=>SDSEL.has(n));g.forEach(n=>SDSEL[on?'add':'delete'](n));sdDraw()}
+async function sdOpenFile(i){const f=SDF[i];if(SDBUSY)return;SDBUSY=true;$('pair').textContent='กำลังอ่าน '+f.n+' จาก SD …';
+  try{const u=await sdReq('file?name='+encodeURIComponent(f.n));if(u.length!==f.s)throw new Error('อ่านไฟล์ได้ไม่ครบ ลองใหม่');
+    if(await ok()){const isBin=/\.bin$/i.test(f.n),err=isBin?openBin(f.b,u):openXdf(f.b,xdfText(u));SDERR=err||'';if(!err&&BINS.length&&XD.length){sdClose();return}}}
+  catch(e){SDERR=sdNet(e)}finally{SDBUSY=false}
+  sdDraw()}
+async function sdDel(){const names=[...SDSEL];if(SDBUSY||!names.length)return;
+  if(!await askConfirm('ลบ '+names.length+' ไฟล์ออกจาก SD ถาวร?\n'+names.join('\n'),'ลบ'))return sdDraw();
+  SDBUSY=true;const bad=[];
+  for(const n of names){try{await sdReq('delete',{method:'POST',body:new URLSearchParams({name:n})});SDSEL.delete(n)}catch(e){bad.push(n+': '+sdNet(e))}}
+  SDBUSY=false;await sdRefresh();if(bad.length){SDERR='ลบไม่สำเร็จ '+bad.join(' · ');sdDraw()}}
+async function sdCurBin(){if(!buf)return notice('เปิดไฟล์ .bin และ .xdf ก่อน หรือใช้ปุ่ม “เพิ่มหลายไฟล์”');sdClose();if(!await review('เพิ่มลง SD'))return sdDraw();fixSum();
+  const edited=buf.some((v,i)=>v!==orig[i]);sdSend([{blob:new Blob([buf]),name:BINS[0].name+(edited?'_edit':'')+'.bin'}])}
+async function sdCurXdf(){const x=await idbGet('xdf');if(!XD.length||!x||!x.text)return notice('ยังไม่ได้เลือกไฟล์ .xdf');sdSend([{blob:new Blob([x.text]),name:x.name+'.xdf'}])}
+async function sdSendFolder(name,list){SDBUSY=true;let r;try{r=await sdApi('mkdir',name,{reuse:'1'})}catch(e){SDBUSY=false;SDERR='สร้างโฟลเดอร์ไม่สำเร็จ: '+sdNet(e);return sdDraw()}
+  SDBUSY=false;SDDIR=r.name;SDDIRS=SDDIRS.filter(d=>d.n!==r.name).concat({n:r.name,l:name});SDSEL.clear();await sdSend(list,r.name)}
+$('smd').onchange=e=>{const all=[...e.target.files].filter(f=>/\.(bin|xdf)$/i.test(f.name));e.target.value='';if(SDBUSY)return;
+  if(!all.length){SDERR='โฟลเดอร์นี้ไม่มีไฟล์ .bin หรือ .xdf';return sdDraw()}
+  sdSendFolder(all[0].webkitRelativePath.split('/')[0],all.map(f=>({blob:f,name:f.name})))};
+$('sm').onchange=e=>{const L=[...e.target.files].map(f=>({blob:f,name:f.name}));e.target.value='';if(L.length)sdSend(L)};
+function sdPost(f){return new Promise((res,rej)=>{const fd=new FormData();fd.append('file',f.blob,f.name);const x=new XMLHttpRequest();
+  x.open('POST',sdUrl('upload'+(f.dir?'?dir='+encodeURIComponent(f.dir):'')));x.timeout=60000;
+  x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}r.ok?res():rej(new Error(x.status===404?'ต้องอัปเดตเฟิร์มแวร์เกจก่อน':r.err||x.status))};
+  x.onerror=x.ontimeout=()=>rej(new Error('เชื่อมต่อเกจไม่ได้'));x.send(fd)})}
+/* ส่งทีละไฟล์ตามลำดับ (เกจรับได้ครั้งละไฟล์) ; ไฟล์ที่พลาดไม่ทำให้ไฟล์อื่นหยุด */
+async function sdSend(list,dir=SDDIR){if(SDBUSY)return;list.forEach(f=>f.dir=dir);SDBUSY=true;const bad=[];let done=0;
+  for(const [i,f] of list.entries()){$('pair').textContent=SDERR=`กำลังเพิ่มลง SD ${i+1}/${list.length}: ${f.name}`;sdDraw();
+    try{if(!/\.(bin|xdf)$/i.test(f.name))throw new Error('ไม่ใช่ .bin หรือ .xdf');if(!f.blob.size||f.blob.size>524288)throw new Error('ไฟล์ว่าง หรือใหญ่เกิน 512 KB');await sdPost(f);done++}
+    catch(e){bad.push(f.name+': '+e.message)}}
+  SDBUSY=false;$('pair').textContent=`เพิ่มลง SD แล้ว ${done}/${list.length} ไฟล์`;await sdRefresh();
+  if(bad.length){SDERR='เพิ่มไม่สำเร็จ '+bad.join(' · ');sdDraw()}}
+async function saveBin(){const nm=((BINS[0]&&BINS[0].name)||mid(buf)||'ecu').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'_edit.bin',f=new File([buf],nm,{type:'application/octet-stream'});
+ const Cap=window.Capacitor,P=Cap&&Cap.Plugins;
+ if(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform()&&P&&P.Filesystem&&P.Share){try{let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
+  await P.Filesystem.writeFile({path:nm,data:btoa(s),directory:'CACHE'});const u=await P.Filesystem.getUri({path:nm,directory:'CACHE'});await P.Share.share({title:nm,url:u.uri,dialogTitle:'บันทึก / ส่งไฟล์ .bin'});return}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}}
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nm});return}catch(e){if(e&&e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!IOS){$('fb').accept='.bin';$('fx').accept='.xdf';$('sm').accept='.bin,.xdf'}   // iOS บางรุ่นทำไฟล์นามสกุลไม่รู้จักเป็นสีเทา จึงไม่ใส่ตัวกรองให้
+const ok=async()=>!(buf&&buf.some((v,i)=>v!==orig[i]))||askConfirm('มีการแก้ไขที่ยังไม่ได้ดาวน์โหลด\nถ้าโหลดไฟล์ใหม่ การแก้ไขจะหายไป ต้องการทำต่อหรือไม่?','ทำต่อ (ทิ้งการแก้ไข)');
+/* ล้างไฟล์ที่เปิดอยู่ (รวมที่จำไว้ในเครื่อง) ; k = 'bin' | 'xdf' */
+async function clearFile(k){const nm=k==='bin'?'BIN':'XDF';if(!(k==='bin'?BINS:XD).length)return notice('ยังไม่ได้เลือกไฟล์ .'+k);
+ const dirty=buf&&buf.some((v,i)=>v!==orig[i]);
+ if(!await askConfirm('ล้างไฟล์ '+nm+' ที่เปิดอยู่หรือไม่?'+(dirty?'\nการแก้ไขที่ยังไม่ได้ดาวน์โหลดจะหายไป':''),'ล้าง '+nm))return;
+ clearTimeout(svT);if(k==='bin')BINS=[];else XD=[];idbSet(k,null);idbSet('wip',null);
+ TB=[];hist=[];sel.clear();fr=fcl=-1;ti=0;pick();
+ $('tl').innerHTML='';$('pa').innerHTML='';$('info').textContent='';$('gs').innerHTML='';$('gt').textContent='📈 กราฟ';cx.clearRect(0,0,cv.width,cv.height)}
+function openBin(n,u){if(u.length!==65536)return 'ไฟล์ bin ต้องขนาด 64 KB';BINS=[{name:n.replace(/\.bin$/i,''),u8:u}];idbSet('bin',{name:BINS[0].name,u8:u});idbSet('wip',null);pick()}
+function openXdf(n,tx){const T=parseXdf(tx);if(!T.length)return 'อ่าน XDF นี้ไม่ได้ (ไม่ใช่ XDF ปกติ หรือถูกเข้ารหัส)';XD=[{name:n.replace(/\.xdf$/i,''),T}];idbSet('xdf',{name:XD[0].name,text:tx});pick()}
+$('fb').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!(await ok()))return;if(/\.xdf$/i.test(f.name))return notice('ไฟล์นี้เป็น .xdf — ใช้ปุ่ม “📂 .xdf” สำหรับไฟล์ XDF');const err=openBin(f.name,new Uint8Array(await f.arrayBuffer()));if(err)notice(err)};
+$('fx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!(await ok()))return;if(/\.bin$/i.test(f.name))return notice('ไฟล์นี้เป็น .bin — ใช้ปุ่ม “📂 .bin” สำหรับไฟล์ ECU');const err=openXdf(f.name,xdfText(new Uint8Array(await f.arrayBuffer())));if(err)notice(err)};
+
+let fr=-1,fcl=-1,LBN={x:null,y:null};let LB={xs:[],ys:[],xn:'X',yn:'Y'};let pkR=false;function autoAz(){az=pkR?Math.PI:0}
+if(innerWidth<1100)document.querySelector('.ws').classList.add('nt');
+let tbOff=false;try{tbOff=localStorage.getItem('tuner.nb')==='1'}catch(e){}
+function syncTable(){const w=document.querySelector('.ws');w.classList.toggle('nb',tbOff&&!!cur);$('ttog').classList.toggle('l',!tbOff)}
+function setTable(off){tbOff=off;try{localStorage.setItem('tuner.nb',off?'1':'0')}catch(e){}syncTable()}
+syncTable();
+function toggleTable(){setTable(!tbOff);if(tbOff&&document.querySelector('.ws').classList.contains('ng'))toggleGraph();if(cur)requestAnimationFrame(paint)}
+function toggleGraph(){const w=document.querySelector('.ws');w.classList.toggle('ng');if(tbOff&&w.classList.contains('ng'))setTable(false);const off=w.classList.contains('ng');$('gtog').classList.toggle('l',!off);try{localStorage.setItem('tuner.ng',off?'1':'0')}catch(e){}if(!off&&cur)paint()}
+try{if(localStorage.getItem('tuner.ng')==='1'){document.querySelector('.ws').classList.add('ng');$('gtog').classList.remove('l')}}catch(e){}
+let gdm=0,panX=0,panY=0,hv=-1,g3=true,az=0,el=0.45,zm=1;const cv=$('cv'),cx=cv.getContext('2d');
+function selAll(){if(!cur)return;sel=new Set([...Array(cur.z.r*cur.z.c).keys()]);paint()}
+function restoreSel(){op('r')}
+let dr=null,ed=null,frz=null,HIT=null,LR={};
+function draw(v,R,C,lo,hi){const p=cv.parentElement,W=p.clientWidth,H=p.clientHeight,D=Math.max(2,devicePixelRatio||1);if(!W||!H)return;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
+ if(frz){lo=frz.lo;hi=frz.hi}LR.lo=lo;LR.hi=hi;HIT=null;const rg=hi-lo||1,d3=g3&&R>1&&C>1;$('gt').textContent=(d3?'📈 กราฟ 3D · ':'📈 กราฟ 2D เส้นเดียว · ')+cur.t.title;cx.font='11px system-ui';cx.textAlign='left';
+ let mx=0,mn=0;for(let i=0;i<R*C;i++)if(isFinite(v[i])){if(!isFinite(v[mx])||v[i]>v[mx])mx=i;if(!isFinite(v[mn])||v[i]<v[mn])mn=i}
+ const dd=cur.z.dp;let st='';
+ if(LV.on&&LV.d&&LV.pos){const lv=liveVal(),isF=/น้ำมัน|fuel|inj/i.test(cur.t.title),isI=/ไฟ|ign|spark/i.test(cur.t.title);if(lv!=null)st+=`<br><span style="color:#ff2bd6">◉ LIVE</span> ตาราง ${lv.toFixed(dd)}`+(isF&&LV.d.inj!=null?` · ECU INJ ${(+LV.d.inj).toFixed(2)} ms`:'')+(isI&&LV.d.spk!=null?` · ECU IGN ${(+LV.d.spk).toFixed(1)}°`:'')}
+ if(ed)st+=`<br><span style="color:var(--g)">✎ ปรับ Δ ${ed.d>=0?'+':''}${ed.d.toFixed(dd)}</span>`;if(cur.ro)st+='<br>🔒 อ่านอย่างเดียว';
+ $('gs').innerHTML=st.replace(/^<br>/,'');
+ if(d3){const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),S=Math.min(W,H)*.29*zm;
+  const P=(r,c,zz)=>{const x=(c/(C-1)-.5)*2,y=(r/(R-1)-.5)*2,z=zz!==undefined?zz:((v[r*C+c]-lo)/rg-.5)*1.1,bx=-y,by=-x,x1=bx*ca-by*sa,y1=bx*sa+by*ca;return[W/2+panX+x1*S,H/2+panY+(y1*se-z*ce)*S,z*se-y1*ce]};
+  const FZ=-.62,fc=[P(0,0,FZ),P(0,C-1,FZ),P(R-1,C-1,FZ),P(R-1,0,FZ)],kx=Math.ceil(C/8),ky=Math.ceil(R/8);
+  cx.beginPath();fc.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle='#0f1827';cx.fill();cx.strokeStyle='#2a4468';cx.lineWidth=1;cx.stroke();
+  cx.strokeStyle='#1e2f4a';for(let c=0;c<C;c+=kx){const a=P(0,c,FZ),b=P(R-1,c,FZ);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}for(let r=0;r<R;r+=ky){const a=P(r,0,FZ),b=P(r,C-1,FZ);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+  const q=[];for(let r=0;r<R-1;r++)for(let c=0;c<C-1;c++){const a=P(r,c),b=P(r,c+1),e=P(r+1,c+1),f=P(r+1,c);q.push({r,c,pts:[a,b,e,f],k:(a[2]+b[2]+e[2]+f[2])/4,x:(v[r*C+c]+v[r*C+c+1]+v[(r+1)*C+c+1]+v[(r+1)*C+c])/4})}
+  q.sort((a,b)=>a.k-b.k);for(const o of q){cx.beginPath();o.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=pal((o.x-lo)/rg)[0].replace(/(\d+)%\)$/,m=>m);cx.fill();
+   const s=sel.has(o.r*C+o.c);cx.lineJoin='round';cx.strokeStyle=s?'#fff':'rgba(2,6,14,.85)';cx.lineWidth=s?1.8:1;cx.stroke()}
+  HIT={m:3,pts:Array.from({length:R*C},(_,i)=>P(i/C|0,i%C)),k:rg/(1.1*Math.max(ce,.25)*S)};
+  for(const i of sel){const p=HIT.pts[i];cx.beginPath();cx.arc(p[0],p[1],sel.size>60?2:4,0,7);cx.fillStyle='#fff';cx.fill()}
+  if(LV.on&&LV.pos){const{fx,fy}=LV.pos,x0=Math.min(Math.floor(fx),C-1),y0=Math.min(Math.floor(fy),R-1),x1=Math.min(x0+1,C-1),y1=Math.min(y0+1,R-1),tx=fx-x0,ty=fy-y0,pt=(r,c)=>HIT.pts[r*C+c],mm=k=>pt(y0,x0)[k]*(1-tx)*(1-ty)+pt(y0,x1)[k]*tx*(1-ty)+pt(y1,x0)[k]*(1-tx)*ty+pt(y1,x1)[k]*tx*ty;
+   cx.beginPath();cx.arc(mm(0),mm(1),7,0,7);cx.fillStyle='#ff2bd6';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.fillText('LIVE',mm(0)+10,mm(1)+4)}
+  if(fr>=0&&fcl>=0&&HIT.pts[fr*C+fcl]){const p=HIT.pts[fr*C+fcl];cx.beginPath();cx.arc(p[0],p[1],9,0,7);cx.strokeStyle='#ffd60a';cx.lineWidth=2.5;cx.stroke()}
+  const cen=[(fc[0][0]+fc[2][0])/2,(fc[0][1]+fc[2][1])/2],e1=P(0,(C-1)/2,FZ),e2=P(R-1,(C-1)/2,FZ),xr=e1[1]-e2[1]>8?0:e2[1]-e1[1]>8?R-1:(e1[0]>e2[0]?0:R-1),e3=P((R-1)/2,0,FZ),e4=P((R-1)/2,C-1,FZ),yc=e3[1]>e4[1]?0:C-1;
+  const off=(p,d)=>{const dx=p[0]-cen[0],dy=p[1]-cen[1],n=Math.hypot(dx,dy)||1;return[p[0]+dx/n*d,p[1]+dy/n*d]};cx.textAlign='center';cx.fillStyle='#94a3b8';
+  for(let c=0;c<C;c+=kx){const o=off(P(xr,c,FZ),12);cx.fillText(LB.xs[c],o[0],o[1]+3)}for(let r=0;r<R;r+=ky){const o=off(P(r,yc,FZ),16);cx.fillText(LB.ys[r],o[0],o[1]+3)}
+  {const zc=fc.reduce((a,b)=>b[0]<a[0]?b:a),rc=[[0,0],[0,C-1],[R-1,C-1],[R-1,0]][fc.indexOf(zc)],zt=P(rc[0],rc[1],.62),zl=P(rc[0],rc[1],-.55),zh=P(rc[0],rc[1],.55);
+   cx.strokeStyle='#ffd60a';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(zc[0],zc[1]);cx.lineTo(zt[0],zt[1]);cx.stroke();cx.fillStyle='#ffd60a';cx.textAlign='right';cx.fillText(lo.toFixed(dd),zl[0]-5,zl[1]+3);cx.fillText(hi.toFixed(dd),zh[0]-5,zh[1]+3);cx.fillText('Z',zt[0]-5,zt[1]-3);cx.textAlign='left'}
+  const pk=P(mx/C|0,mx%C);cx.beginPath();cx.arc(pk[0],pk[1],6,0,7);cx.strokeStyle='#ff3b30';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ff3b30';cx.fillText('MAX',pk[0]+9,pk[1]+4)
+  const ri=hv>=0&&hv<R*C?hv:fr>=0&&fcl>=0?fr*C+fcl:-1;
+  if(ri>=0){const f2=(a,i)=>a&&isFinite(a.n&&a.n[i])?a.n[i].toFixed(2):String(a.t[i]),r=ri/C|0,c=ri%C,
+    tx=[': '+f2({n:LBN.x,t:LB.xs},c),': '+f2({n:LBN.y,t:LB.ys},r),': '+(isFinite(v[ri])?v[ri].toFixed(dd):'-')];
+   cx.save();cx.font='13px system-ui';cx.textAlign='left';const bw=Math.max(...tx.map(t=>cx.measureText(t).width))+14,bx=W-bw-8,by=8;
+   cx.fillStyle='#ffffe1';cx.fillRect(bx,by,bw,58);cx.strokeStyle='#1a1a4a';cx.lineWidth=1.5;cx.strokeRect(bx,by,bw,58);cx.fillStyle='#111';tx.forEach((t,i)=>cx.fillText(t,bx+6,by+17+i*17));cx.restore()}}
+ else{const L=44,T=22,w=W-L-14,h=H-T-34,fl=C==1&&R>1,NC=fl?R:C,lab=fl?LB.ys:LB.xs,rs=fl?[0]:sel.size?[...new Set([...sel].map(i=>i/C|0))]:[...Array(R).keys()],cs=new Set([...sel].map(i=>fl?i:i%C)),
+   M=[...Array(NC)].map((_,c)=>{const a=rs.map(r=>fl?v[c]:v[r*C+c]).filter(isFinite);return a.length?{m:a.reduce((x,y)=>x+y,0)/a.length,a:Math.min(...a),b:Math.max(...a)}:{m:NaN,a:NaN,b:NaN}}),
+   ok=M.filter(o=>isFinite(o.m)),y0=frz&&frz.y0!==undefined?frz.y0:Math.min(...ok.map(o=>o.a)),y1=frz&&frz.y1!==undefined?frz.y1:Math.max(...ok.map(o=>o.b)),yr=y1-y0||1,X=c=>L+(NC>1?c/(NC-1):.5)*w,Y=y=>T+h-((y-y0)/yr)*h;
+  cx.strokeStyle='#1e2f4a';cx.strokeRect(L,T,w,h);cx.fillStyle='#94a3b8';cx.textAlign='left';for(let g=0;g<=4;g++){const yy=T+h-g/4*h;cx.strokeStyle='#1e2f4a88';cx.beginPath();cx.moveTo(L,yy);cx.lineTo(L+w,yy);cx.stroke();cx.fillText((y0+yr*g/4).toFixed(dd),4,yy+4)}cx.fillStyle='#22d3ee';cx.fillText('X: '+(fl?LB.yn:LB.xn),L+w/2-30,H-4);cx.fillStyle='#94a3b8';
+  const k=Math.ceil(NC/Math.max(2,Math.min(12,w/50|0)));cx.fillStyle='#94a3b8';for(let c=0;c<NC;c+=k)cx.fillText(lab[c],X(c)-8,T+h+14);
+  if(rs.length>1){cx.beginPath();M.forEach((o,c)=>c?cx.lineTo(X(c),Y(o.b)):cx.moveTo(X(c),Y(o.b)));for(let c=NC-1;c>=0;c--)cx.lineTo(X(c),Y(M[c].a));cx.closePath();cx.fillStyle='#22d3ee26';cx.fill()}
+  cx.beginPath();M.forEach((o,c)=>c?cx.lineTo(X(c),Y(o.m)):cx.moveTo(X(c),Y(o.m)));cx.strokeStyle='#22d3ee';cx.lineWidth=2.4;cx.stroke();
+  M.forEach((o,c)=>{cx.beginPath();cx.arc(X(c),Y(o.m),cs.has(c)?4.5:2.6,0,7);cx.fillStyle=cs.has(c)?'#fff':'#22d3ee';cx.fill()});
+  if(fcl>=0&&!fl){cx.strokeStyle='#ffd60a';cx.lineWidth=1.5;cx.setLineDash([4,3]);cx.beginPath();cx.moveTo(X(fcl),T);cx.lineTo(X(fcl),T+h);cx.stroke();cx.setLineDash([])}
+  if(LV.on&&LV.pos&&!fl){const xx=X(LV.pos.fx);cx.strokeStyle='#ff2bd6';cx.lineWidth=2;cx.beginPath();cx.moveTo(xx,T);cx.lineTo(xx,T+h);cx.stroke();cx.fillStyle='#ff2bd6';cx.fillText('LIVE',xx+4,T+12)}
+  HIT={m:2,pts:M.map((o,c)=>isFinite(o.m)?[X(c),Y(o.m)]:null),k:yr/h,cells:c=>fl?[c]:rs.map(r=>r*C+c)};LR.y0=y0;LR.y1=y1;}
+ $('gs').style.display=$('gs').innerHTML?'':'none'}
+const cp=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let cl=null;
+function reveal(i,v){const td=document.querySelector(`#tb td[data-i="${i}"]`);if(!td)return;const w=$('wrap'),a=w.getBoundingClientRect(),b=td.getBoundingClientRect();w.scrollLeft+=b.left-a.left-a.width/2;if(v)w.scrollTop+=b.top-a.top-a.height/2}
+function pickAt(i){const R=cur.z.r,C=cur.z.c;if(HIT.m===3){fr=i/C|0;fcl=i%C;sel=new Set([i]);paint();reveal(i,1)}
+ else if(C===1&&R>1){fr=i;fcl=0;sel=new Set([i]);paint();reveal(i,1)}else{fr=-1;fcl=i;sel=new Set([...Array(R).keys()].map(r=>r*C+i));paint();reveal(i,0)}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const[x,y]=cp(e);cl={x:e.clientX,y:e.clientY,moved:false,pick:-1};if(!cur||!HIT)return;hv=-1;
+ if(HIT.m===3&&gdm){const[i]=near3(x,y);cl.from=cl.last=i;pick3(i,i);return}
+ let bi=-1,bd=1e18;HIT.pts.forEach((p,i)=>{if(!p)return;const d=HIT.m===2?(p[0]-x)**2:(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;bi=i}});
+ if(bi<0){dr=[e.clientX,e.clientY];return}
+ const p=HIT.pts[bi],rad=e.pointerType==='touch'?26:15,on=(p[0]-x)**2+(p[1]-y)**2<=rad*rad;
+ if(on&&!cur.ro){let tg;if(HIT.m===3){if(!sel.has(bi))sel=new Set([bi]);tg=[...sel];fr=bi/cur.z.c|0;fcl=bi%cur.z.c}else{tg=HIT.cells(bi);fr=-1;fcl=bi}
+  hist.push(buf.slice());frz={lo:LR.lo,hi:LR.hi,y0:LR.y0,y1:LR.y1};ed={y,k:HIT.k,tg,base:tg.map(j=>V(j)),d:0,bi};paint();return}
+ if(HIT.m===2||bd<=70*70)cl.pick=bi;dr=[e.clientX,e.clientY]});
+cv.addEventListener('pointermove',e=>{if(cl&&Math.hypot(e.clientX-cl.x,e.clientY-cl.y)>4)cl.moved=true;
+ if(!cl&&e.pointerType==='mouse'&&cur&&HIT&&HIT.m===3){const[x,y]=cp(e),[i,d]=near3(x,y),n=d<=900?i:-1;if(n!==hv){hv=n;paint()}return}
+ if(cl&&cl.from!==undefined){if(cl.moved){const[x,y]=cp(e),[i]=near3(x,y);if(i!==cl.last){cl.last=i;pick3(cl.from,i)}}return}
+ if(ed){if(!cl.moved)return;const[,y]=cp(e);ed.d=-(y-ed.y)*ed.k;ed.tg.forEach((j,n)=>{const x=ed.base[n]+ed.d;if(isFinite(x))wr(dv,cur.z,j,cur.m.g(x))});paint();return}
+ if(!dr||!g3||!cl||!cl.moved)return;az+=(e.clientX-dr[0])*.01;el=Math.max(.15,Math.min(1.55,el+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];paint()});
+const up=()=>{const c=cl;cl=null;dr=null;if(ed){const bi=ed.bi;ed=null;frz=null;if(c&&!c.moved){hist.pop();pickAt(bi)}else{paint();reveal(HIT&&HIT.m===3?bi:bi,HIT&&HIT.m===3?1:0)}return}
+ if(c&&!c.moved&&c.pick>=0&&HIT)pickAt(c.pick)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zm=Math.max(.4,Math.min(3,zm*(e.deltaY<0?1.1:.9)));paint()},{passive:false});
+new ResizeObserver(()=>{if(cur)paint()}).observe(cv.parentElement);
+/* โหมดลากบนกราฟ 3D : 0 หมุน (ลากจุด = ปรับค่า) · 1 ลากเลือกช่อง */
+function nextDrag(){gdm=gdm?0:1;$('gdm').textContent=['🔄 ลากหมุน','✥ ลากเลือก'][gdm]}
+const near3=(x,y)=>{let bi=-1,bd=1e18;HIT.pts.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;bi=i}});return[bi,bd]};
+function pick3(a,b){fr=b/cur.z.c|0;fcl=b%cur.z.c;rect(a,b);reveal(b,1)}
+cv.addEventListener('pointerleave',()=>{if(hv>=0){hv=-1;if(cur)paint()}});
+function setMode(){g3=!g3;paint()}function zoom(k){zm=Math.max(.4,Math.min(3,zm*k));paint()}function resetCam(){el=.45;zm=1;panX=panY=0;autoAz();paint()}
+function setPal(v){palN=v;paint()}
+const DBo=()=>new Promise((res,rej)=>{const r=indexedDB.open('smarttuner',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});
+const idbSet=async(k,v)=>{try{const d=await DBo();d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}};
+const idbGet=k=>DBo().then(d=>new Promise(r=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})).catch(()=>undefined);
+let svT=null;function autosave(){clearTimeout(svT);svT=setTimeout(()=>{if(buf)idbSet('wip',buf.some((v,i)=>v!==orig[i])?buf.slice():null)},700)}
+async function resetAll(){if(!buf||!(await askConfirm('ล้างการแก้ไขทั้งหมดในไฟล์นี้ กลับเป็นค่าเดิมหรือไม่?','ล้างทั้งไฟล์')))return;hist.push(buf.slice());buf.set(orig);paint();flags()}
+let fitSel=null;
+function fitSize(){const R=document.documentElement;if(!R.classList.contains('fit')||!cur)return;const w=$('wrap'),nr=cur.z.r+1,nc=cur.z.c+1,cw=w.clientWidth/nc,rh=Math.floor((w.clientHeight-2)/nr*10)/10-1;
+ let mx=0;for(let i=0;i<cur.z.r*cur.z.c;i++)mx=Math.max(mx,Math.abs(V(i)),Math.abs(O(i)));
+ let d=cur.z.dp,f;for(;;){f=Math.min(rh*.85,(cw-2)/((mx.toFixed(d).length||1)*.56));if(f>=8.5||d<=0||d<=cur.z.dp-1)break;d--}
+ fitDp=d===cur.z.dp?null:d;const hl=Math.max(4,...[...tb.querySelectorAll('th')].map(h=>h.textContent.length));
+ R.style.setProperty('--fh',Math.max(6,rh)+'px');R.style.setProperty('--ff',Math.max(4,f)+'px');R.style.setProperty('--hf',Math.max(4,Math.min(rh*.85,(cw-1)/(hl*.58)))+'px');paint()}
+function toggleFit(){const R=document.documentElement,on=R.classList.toggle('fit');if(on&&tbOff)setTable(false);
+ if(on){fitSel=selMode;if(!selMode)toggleSel();document.querySelector('.ws').classList.add('nt');$('wrap').scrollTo(0,0);requestAnimationFrame(fitSize)}
+ else{if(fitSel!==null&&selMode!==fitSel)toggleSel();fitDp=null;if(cur)paint()}}
+addEventListener('resize',()=>requestAnimationFrame(fitSize));
+function phoneUI(){const R=document.documentElement,ws=document.querySelector('.ws'),top=document.querySelector('.top');R.classList.add('ph');ws.classList.add('nt');
+ const el=(tag,id,cls)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;document.body.appendChild(e);return e},
+  btn=(t,fn,cls)=>{const b=document.createElement('button');b.textContent=t;b.className=cls||'';b.onclick=fn;return b},
+  menu=el('div','menu','pop'),more=el('div','more','pop');
+ const q=s=>top.querySelector(s),save=q('[onclick="exp()"]'),send=q('[onclick="sendGauge()"]'),st=$('st'),g=$('gtog'),t=$('ttog');save.textContent='💾 บันทึก';send.textContent='📤 ส่ง';g.textContent='📈 กราฟ';
+ [...top.children].filter(e=>![$('bk'),st,g,t,save,send].includes(e)&&e.type!=='file').forEach(e=>{e.classList.remove('sp');if(e.classList.contains('brand'))e.remove();else menu.appendChild(e)});
+ const gap=document.createElement('span');gap.className='gap';const open=(p,b)=>{const was=p.classList.contains('on');menu.classList.remove('on');more.classList.remove('on');if(!was){p.classList.add('on');const r=b.getBoundingClientRect();p.style.right='6px';if(p===menu)p.style.top=r.bottom+4+'px';else p.style.bottom=innerHeight-r.top+4+'px'}};
+ const mb=btn('☰ เมนู',()=>open(menu,mb));top.append(st,gap,btn('⛶ เต็มจอ',()=>{if(!cur)return notice('เปิดไฟล์ก่อน');toggleFit()}),btn('↶ ย้อน',undo),$('msel'),save,send,g,t,mb);
+ const bar=document.createElement('div');bar.id='bar';document.querySelector('.shell').appendChild(bar);
+ const pk=btn('👁 ค่าเดิม',null);pk.id='peek';const hold=on=>{if(!cur||peek===on)return;peek=on;R.classList.toggle('peek',on);paint()};
+ pk.onpointerdown=e=>{pk.setPointerCapture(e.pointerId);hold(true)};pk.onpointerup=pk.onpointercancel=pk.onlostpointercapture=()=>hold(false);pk.oncontextmenu=e=>e.preventDefault();
+ const x=btn('⋯',()=>open(more,x));
+ const fx=btn('✕ ออก',toggleFit,'fo'),fu=btn('↶',undo,'fo');bar.append(fx,fu,btn('－',()=>op('-'),'pm'),$('amt'),btn('＋',()=>op('+'),'pm'),btn('-1%',()=>op('%-',1)),btn('+1%',()=>op('%+',1)),btn('ตั้งค่า',()=>setVal(),'pk'),btn('เกลี่ย',()=>op('~')),btn('↔ ไล่',()=>interp(0)),btn('↕ ไล่',()=>interp(1)),pk,x);
+ const setVal=async()=>{if(!sel.size)return notice('เลือกช่องก่อน');const v=await askPrompt('ตั้งค่าช่องที่เลือกเป็น','');if(v!==null&&isFinite(parseFloat(v)))op('=',parseFloat(v))};
+ more.append(btn('COPY',copy),btn('PASTE',paste),btn('เลือกทั้งหมด',selAll),btn('คืนค่าช่องที่เลือก',()=>op('r')),btn('↺ ล้างทั้งไฟล์',resetAll,'rd'));
+ document.querySelector('.card .ft #pair').before($('info'));
+ const start=document.createElement('div');start.id='start';start.append('เปิดไฟล์ .bin 1 ไฟล์ และ .xdf 1 ไฟล์ เพื่อเริ่มจูน',btn('📂 เปิดไฟล์ .bin',()=>$('fb').click()),btn('📂 เปิดไฟล์ .xdf',()=>$('fx').click()));start.append(btn('💾 ไฟล์บน SD',sdMenu));if($('libb').isConnected)start.append(btn('📚 คลัง XDF ในแอป',openLib));$('wrap').before(start);
+ const tree=document.querySelector('.tree .hd');tree.appendChild(btn('✕ ปิด',()=>ws.classList.add('nt')));$('tl').addEventListener('click',e=>{if(e.target.closest('.ti'))ws.classList.add('nt')});
+ addEventListener('click',e=>{const p=e.target.closest('.pop');if(p){if(e.target.closest('button')){p.classList.remove('on');}}else if(e.target!==mb&&e.target!==x){menu.classList.remove('on');more.classList.remove('on')}},false)}
+/* แตะหัวแถว / หัวคอลัมน์ = เลือกทั้งแนว (มุมซ้ายบน = ทั้งตาราง) */
+tb.addEventListener('click',e=>{const h=e.target.closest('th');if(!h||!cur)return;const R=cur.z.r,C=cur.z.c,r=h.parentElement.rowIndex-1,c=h.cellIndex-1;
+ if(r<0&&c<0)return selAll();sel=new Set(r<0?[...Array(R).keys()].map(y=>y*C+c):[...Array(C).keys()].map(x=>r*C+x));fr=r<0?0:r;fcl=c<0?0:c;paint()});
+if(PH)phoneUI();libInit();syncSel();if(STANDALONE)$('ipb').style.display='';else if(onGauge||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))$('bk').style.display='';
+(async()=>{const b=await idbGet('bin'),x=await idbGet('xdf');if(b&&b.u8&&b.u8.length===65536)BINS=[{name:b.name,u8:b.u8}];if(x&&x.text){const T=parseXdf(x.text);if(T.length)XD=[{name:x.name,T}]}
+ pick();const w=await idbGet('wip');if(w&&buf&&w.length===65536){buf.set(w);paint();flags();$('pair').textContent+=' · กู้คืนงานที่แก้ค้างไว้'}})();
+</script></body></html>

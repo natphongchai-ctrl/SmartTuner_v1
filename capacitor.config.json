@@ -1,0 +1,7 @@
+{
+  "appId": "com.NAT.tuner",
+  "appName": "Smart Tuner",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": { "androidScheme": "http", "cleartext": true }
+}
